@@ -65,6 +65,8 @@ Every game is one Phaser scene with fully commented code in [`demo/src`](demo/sr
 npm install phaser phaser-diorama      # or: pnpm add / yarn add
 ```
 
+The same package is mirrored to [GitHub Packages](https://github.com/delacannon/phaser-diorama/pkgs/npm/phaser-diorama) as `@delacannon/phaser-diorama` (installing from there needs a GitHub token in your `.npmrc`; npm is the simpler choice).
+
 Needs Phaser `^4.2.0` and the WebGL renderer. ES module with TypeScript types. Without a bundler, load the script build after Phaser and use the global `Diorama`:
 
 ```html

@@ -1,0 +1,39 @@
+# Publishes the plugin to GitHub Packages as @delacannon/phaser-diorama, so it is
+# listed under "Packages" on the repository page. Runs for every published release
+# and can be started by hand. Uses the workflow's own GITHUB_TOKEN, no secret needed.
+# The main package for everyone is `phaser-diorama` on npmjs.com (see publish.yml).
+name: Publish to GitHub Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@delacannon'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm --filter phaser-diorama build
+      - name: Publish as @delacannon/phaser-diorama
+        working-directory: packages/diorama
+        run: |
+          # GitHub Packages only takes names scoped to the repository owner
+          npm pkg set name=@delacannon/phaser-diorama
+          npm pkg set publishConfig.registry=https://npm.pkg.github.com
+          npm publish --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
