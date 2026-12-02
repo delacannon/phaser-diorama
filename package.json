@@ -1,0 +1,22 @@
+{
+  "name": "phaser-diorama-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter demo dev",
+    "build": "pnpm --filter phaser-diorama build && pnpm --filter demo build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter phaser-diorama test"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/delacannon/phaser-diorama.git"
+  }
+}

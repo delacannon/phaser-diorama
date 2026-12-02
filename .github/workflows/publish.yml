@@ -1,0 +1,34 @@
+# Publishes the plugin to npm when a GitHub release is published (tag v1.2.3).
+# Needs a repository secret NPM_TOKEN (an npm "automation" or granular access token
+# with publish rights for phaser-diorama): Settings → Secrets and variables → Actions.
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter phaser-diorama build
+      - name: Publish with provenance
+        working-directory: packages/diorama
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

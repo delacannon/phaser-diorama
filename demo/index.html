@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>PHASER-DIORAMA Plugin - example games for Phaser 4</title>
+	<meta name="description" content="phaser-diorama: 2D game logic, 3D view. A Phaser 4 scene plugin that shows tile based worlds in real 3D. Walk through a museum built with the plugin and play the example games.">
+	<link rel="canonical" href="https://delacannon.github.io/phaser-diorama/">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="PHASER-DIORAMA">
+	<meta property="og:title" content="PHASER-DIORAMA Plugin - 2D game logic, 3D view">
+	<meta property="og:description" content="A Phaser 4 plugin that shows tile based 2D worlds in real 3D. Play 16 example games: FPS, dungeon crawler, racer, platformers, JRPG, card battler and more.">
+	<meta property="og:url" content="https://delacannon.github.io/phaser-diorama/">
+	<meta property="og:image" content="https://delacannon.github.io/phaser-diorama/og-image.png">
+	<meta property="og:image:width" content="1280">
+	<meta property="og:image:height" content="800">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://delacannon.github.io/phaser-diorama/og-image.png">
+	<meta name="keywords" content="phaser, phaser 4, phaser plugin, 2.5d, 3d, webgl, tilemap, dungeon crawler, fps, retro, game development, twopointfive">
+	<meta name="theme-color" content="#070a10">
+	<style>
+		/* Pixel fonts, self-hosted (see public/fonts/README.txt) */
+		@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url('./fonts/silkscreen-400.woff2') format('woff2'); }
+		@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url('./fonts/silkscreen-700.woff2') format('woff2'); }
+		@font-face { font-family: 'Pixelify Sans'; font-weight: 400 700; font-display: swap; src: url('./fonts/pixelify-sans.woff2') format('woff2'); }
+		:root {
+			color-scheme: dark; --bg: #070a10; --panel: rgba(9, 13, 24, 0.9); --line: #2a3654; --text: #d5e0f5; --dim: #9fb0cc;
+			--accent: #e060ff; --glow: #5ae1ff;
+			--display: 'Silkscreen', ui-monospace, monospace; --body: 'Pixelify Sans', ui-monospace, Menlo, Consolas, monospace;
+			--sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+			--st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+		}
+		* { box-sizing: border-box; }
+		html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 16px/1.4 var(--body); }
+		/* The 3D page: one screen, nothing scrolls, no rubber band, no double-tap zoom */
+		body:not(.no3d) { overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+		#game { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; }
+		#game canvas { display: block; image-rendering: pixelated; touch-action: none; cursor: grab; outline: none; }
+		a { color: var(--glow); text-underline-offset: 3px; }
+		a:hover { color: #fff; }
+		:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+		/* Buttons and button-like links share one look */
+		.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 6px 14px;
+			font: 400 15px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+			color: var(--text); background: #111a2e; border: 2px solid var(--line); border-radius: 0; cursor: pointer; touch-action: manipulation; }
+		.btn:hover, .btn:focus-visible { color: #fff; border-color: var(--glow); }
+		.btn.primary { color: #06101a; background: var(--glow); border-color: #fff; font-weight: 700; }
+		.btn.primary:hover { color: #06101a; background: #fff; }
+		.btn[aria-pressed='true'] { border-color: var(--accent); color: #fff; }
+		.btn[hidden] { display: none; }
+
+		#brand { position: fixed; left: calc(12px + var(--sl)); top: calc(10px + var(--st)); z-index: 2; pointer-events: none; text-shadow: 0 0 6px #000; }
+		h1 { margin: 0; font: 700 clamp(18px, 3vw, 34px)/1.1 var(--display); color: #fff; text-shadow: 2px 2px 0 var(--accent), -1px -1px 0 var(--glow); }
+		h1 span { display: inline-block; font-weight: 400; font-size: 0.5em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--glow); text-shadow: none;
+			vertical-align: middle; border: 1px solid var(--glow); padding: 0.25em 0.6em; font-size: max(14px, 0.5em); margin-left: 0.2em; background: rgba(7, 10, 16, 0.6); }
+		#brand p { margin: 4px 0 0; font: 400 14px/1.2 var(--display); color: var(--text); }
+
+		/* The caption of the current exhibit */
+		#dock { position: fixed; z-index: 2; left: 0; right: 0; margin: 0 auto; bottom: calc(12px + var(--sb)); width: min(700px, calc(100% - 24px - var(--sl) - var(--sr)));
+			padding: 12px 14px; background: var(--panel); border: 2px solid var(--line); box-shadow: 4px 4px 0 rgba(224, 96, 255, 0.55); }
+		#dock.selected { border-color: var(--glow); box-shadow: 4px 4px 0 var(--glow); }
+		#cap-genre { margin: 0; font: 400 14px/1.2 var(--display); min-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+		#dock h2 { margin: 2px 0 4px; font: 700 22px/1.15 var(--display); color: #fff; }
+		#cap-text { margin: 0; color: var(--text); }
+		#cap-controls { margin: 4px 0 0; color: var(--glow); font-size: 15px; }
+		#cap-links { margin: 6px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+		#cap-links[hidden] { display: none; }
+		.actions { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+		.actions #btn-open { flex: 1; }
+		.tools { position: fixed; z-index: 2; top: calc(10px + var(--st)); right: calc(12px + var(--sr)); display: flex; gap: 8px; }
+		#hint { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
+		@media (pointer: coarse) { #btn-walk { display: none; } }
+
+		/* The list of all demos: a drawer at the right. It is only moved out of view when
+		   closed, never hidden, so links stay reachable by keyboard and screen readers;
+		   focusing one slides the drawer in. */
+		#panel { position: fixed; z-index: 4; top: 0; right: 0; bottom: 0; width: min(390px, 94vw); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+			padding: calc(12px + var(--st)) calc(14px + var(--sr)) calc(16px + var(--sb)) 14px; background: rgba(7, 10, 18, 0.96); border-left: 2px solid var(--glow);
+			transform: translateX(102%); transition: transform 0.18s; -webkit-user-select: text; user-select: text; }
+		#panel.open, #panel:focus-within { transform: none; }
+		#panel h2 { margin: 0; font: 700 20px/44px var(--display); color: #fff; }
+		.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: -12px; background: inherit; z-index: 1; padding: 4px 0; }
+		.about p { margin: 8px 0; color: var(--dim); font-size: 15px; }
+		.about b { color: var(--text); }
+		.list-head { margin: 14px 0 0; font: 700 15px/1.2 var(--display); text-transform: uppercase; color: var(--accent); }
+		#demos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+		.card { display: flex; gap: 10px; align-items: center; min-height: 62px; padding: 4px; color: inherit; text-decoration: none; background: #0e1420; border: 2px solid var(--line); }
+		.card:hover, .card:focus-visible { border-color: var(--glow); color: inherit; outline: none; box-shadow: 3px 3px 0 var(--accent); }
+		.card img, .card .ph { flex: none; width: 96px; height: 54px; object-fit: cover; image-rendering: pixelated; background: #000; }
+		.card .ph { display: grid; place-items: center; font: 700 11px/1.1 var(--display); color: var(--glow); text-align: center; background: linear-gradient(#1a1040, #3a1a60); }
+		.card .body { display: flex; flex-direction: column; min-width: 0; }
+		.card .genre { font: 400 12px/1.2 var(--display); text-transform: uppercase; color: var(--accent); }
+		.card .name { font: 700 17px/1.2 var(--display); color: #fff; }
+		.card .text, .card .controls { display: none; }
+
+		#crosshair { display: none; position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: #fff; box-shadow: 0 0 0 2px #000; z-index: 2; pointer-events: none; }
+		body.locked #crosshair { display: block; }
+		#loading { position: fixed; inset: 0; display: none; place-items: center; margin: 0; font: 400 16px var(--display); color: var(--glow); pointer-events: none; }
+		body.boot #loading { display: grid; }
+		body.boot #dock { visibility: hidden; }
+
+		/* A phone held upright: everything within reach of one thumb, the list as a bottom sheet */
+		@media (max-width: 640px) {
+			#dock { bottom: calc(8px + var(--sb)); width: calc(100% - 16px); padding: 10px; }
+			#dock h2 { font-size: 19px; }
+			#cap-text { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+			#cap-controls { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+			#hint { display: none; }
+			.actions .btn { min-height: 48px; }
+			.tools { position: static; margin-top: 8px; }
+			.tools .btn { flex: 1; }
+			#brand p { font-size: 14px; }
+			#panel { top: auto; left: 0; width: auto; max-height: 80dvh; border-left: 0; border-top: 2px solid var(--glow); transform: translateY(102%);
+				padding: 8px calc(12px + var(--sr)) calc(16px + var(--sb)) calc(12px + var(--sl)); }
+			.panel-head { top: -8px; }
+		}
+		/* A phone held sideways: the caption becomes a column at the left */
+		@media (max-height: 520px) and (orientation: landscape) {
+			h1 { font-size: 17px; }
+			#brand p { display: none; }
+			#dock { left: calc(8px + var(--sl)); right: auto; margin: 0; top: calc(40px + var(--st)); bottom: calc(8px + var(--sb)); width: 290px; padding: 8px 10px; overflow-y: auto;
+				display: flex; flex-direction: column; touch-action: pan-y; }
+			#dock h2 { font-size: 18px; }
+			#cap-text { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+			#cap-controls { font-size: 14px; }
+			#hint { display: none; }
+			.actions { margin-top: auto; padding-top: 8px; }
+			.tools { position: static; margin-top: 8px; }
+			.tools .btn { flex: 1; padding: 6px 4px; font-size: 14px; letter-spacing: 0; }
+		}
+		@media (prefers-reduced-motion: reduce) { #panel { transition: none; } }
+
+		/* Without WebGL (or if the scene fails) the same list is the whole page: a grid of cards */
+		body.no3d { background-image: linear-gradient(rgba(90, 225, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(90, 225, 255, 0.04) 1px, transparent 1px); background-size: 32px 32px; }
+		.no3d #game, .no3d #dock, .no3d #loading, .no3d #crosshair, .no3d #btn-close, .no3d .panel-head { display: none; }
+		.no3d #brand { position: static; max-width: 1180px; margin: 0 auto; padding: 48px 24px 0; pointer-events: auto; }
+		.no3d h1 { font-size: clamp(22px, 4.6vw, 56px); }
+		.no3d #panel { position: static; transform: none; width: auto; max-width: 1180px; max-height: none; margin: 0 auto; padding: 8px 24px 64px; background: none; border: 0; overflow: visible; }
+		.no3d .about p { font-size: 17px; max-width: 64ch; }
+		.no3d #demos { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+		.no3d .card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: #0e1420; }
+		.no3d .card img, .no3d .card .ph { width: 100%; height: auto; aspect-ratio: 16 / 9; font-size: 22px; }
+		.no3d .card .body { padding: 14px 16px 16px; }
+		.no3d .card .name { font-size: 20px; margin: 4px 0 8px; }
+		.no3d .card .text { display: block; color: var(--dim); font-size: 15px; }
+		.no3d .card .controls { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--glow); font-size: 14px; }
+	</style>
+</head>
+<body class="boot">
+	<!-- The museum: a Phaser 4 game whose only scene (HomeScene) is drawn by phaser-diorama -->
+	<div id="game"></div>
+
+	<header id="brand">
+		<h1>PHASER-DIORAMA <span>Plugin</span></h1>
+		<p>2D game logic, 3D view.</p>
+	</header>
+
+	<!-- The caption of the exhibit in view; filled in by the scene -->
+	<section id="dock" aria-label="Current exhibit">
+		<div aria-live="polite">
+			<p id="cap-genre"></p>
+			<h2 id="cap-title"></h2>
+			<p id="cap-text"></p>
+			<p id="cap-controls" hidden></p>
+			<p id="cap-links" hidden>
+				<a class="btn" href="https://github.com/phoboslab/twopointfive">TwoPointFive &gt;</a>
+				<a class="btn" href="https://impactjs.com/">Impact &gt;</a>
+			</p>
+		</div>
+		<div class="actions">
+			<button class="btn" id="btn-prev" type="button" aria-label="Previous exhibit">&lt;</button>
+			<a class="btn primary" id="btn-open" href="./docs.html">Docs &gt;</a>
+			<button class="btn" id="btn-next" type="button" aria-label="Next exhibit">&gt;</button>
+		</div>
+		<div class="tools">
+			<button class="btn" id="btn-tour" type="button" aria-pressed="true">Tour: on</button>
+			<button class="btn" id="btn-walk" type="button" title="Lock the mouse and walk with WASD">Walk</button>
+			<a class="btn" id="btn-docs" href="./docs.html">Docs</a>
+			<button class="btn" id="btn-list" type="button" aria-expanded="false" aria-controls="panel">All demos</button>
+		</div>
+		<p id="hint"></p>
+	</section>
+
+	<div id="crosshair"></div>
+	<p id="loading">Opening the museum ...</p>
+
+	<!-- Always in the document: the plain list of everything, for keyboards, screen
+	     readers and search engines, and the whole page when there is no WebGL -->
+	<aside id="panel" aria-label="About and all demos">
+		<div class="panel-head">
+			<h2>All demos</h2>
+			<button class="btn" id="btn-close" type="button">Close</button>
+		</div>
+		<nav aria-label="Site">
+			<div class="about">
+				<p><b>2D game logic, 3D view.</b> A Phaser 4 scene plugin that shows tile based worlds in real 3D. Every game here is one Phaser scene built with phaser-diorama; all art and sound is generated at runtime.</p>
+				<p>It is a Phaser port of <a href="https://github.com/phoboslab/twopointfive">TwoPointFive</a>, Dominic Szablewski's plugin for the <a href="https://impactjs.com/">Impact</a> game engine, extended with heights, ramps, diagonal walls, dynamic lights and more.</p>
+				<p><a class="btn" href="./docs.html">Read the docs &gt;</a></p>
+			</div>
+			<h3 class="list-head">Example games</h3>
+			<ul id="demos"></ul>
+		</nav>
+	</aside>
+
+	<noscript><p style="padding: 24px">This page needs JavaScript: it is a 3D scene made with the plugin it presents.</p></noscript>
+	<script type="module" src="/src/home.ts"></script>
+</body>
+</html>

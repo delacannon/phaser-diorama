@@ -1,0 +1,76 @@
+{
+  "name": "phaser-diorama",
+  "version": "1.0.0",
+  "description": "Phaser 4 plugin: tile based 2D game worlds in real 3D. 2D game logic, 3D view - FPS, dungeon crawlers, racers, platformers, RPGs. A TypeScript port of TwoPointFive for Impact, with heights, ramps, diagonal walls and dynamic lights.",
+  "author": "Àlvar Amat (https://github.com/delacannon)",
+  "homepage": "https://delacannon.github.io/phaser-diorama/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/delacannon/phaser-diorama.git",
+    "directory": "packages/diorama"
+  },
+  "bugs": {
+    "url": "https://github.com/delacannon/phaser-diorama/issues"
+  },
+  "keywords": [
+    "phaser",
+    "phaser4",
+    "phaser-plugin",
+    "phaser3d",
+    "2.5d",
+    "3d",
+    "webgl",
+    "tilemap",
+    "tiled",
+    "dungeon-crawler",
+    "fps",
+    "first-person",
+    "raycaster",
+    "doom-like",
+    "retro",
+    "pixel-art",
+    "game-engine",
+    "game-development",
+    "gamedev",
+    "html5-game",
+    "typescript",
+    "twopointfive",
+    "impactjs",
+    "diorama"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/phaser-diorama.min.js",
+  "jsdelivr": "./dist/phaser-diorama.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "phaser": "^4.2.0"
+  },
+  "devDependencies": {
+    "phaser": "^4.2.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

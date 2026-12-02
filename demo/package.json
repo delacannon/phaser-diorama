@@ -1,0 +1,20 @@
+{
+  "name": "demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/docs-api.mjs --check && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && node scripts/docs-api.mjs --check && node scripts/docs-check.mjs",
+    "docs:api": "node scripts/docs-api.mjs --check",
+    "docs:check": "node scripts/docs-check.mjs"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1",
+    "phaser-diorama": "workspace:*"
+  },
+  "devDependencies": {
+    "marked": "18.4.0"
+  }
+}
