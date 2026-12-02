@@ -91,7 +91,7 @@ The seam fix (`Map.fixTileSeams`, on by default) has to be on when the level is 
 
 ### Soft sprite edges are cut off
 
-Texels with an alpha below `renderer.alphaTest` (0.8 by default) are discarded, so sprites have hard edges like in the original engine. Lower `alphaTest` for softer edges; the value is shared by all scenes. Fading a whole sprite with `quad.setAlpha()` is not affected, because the test only looks at the texture's alpha.
+Texels with an alpha below `renderer.alphaTest` (0.8 by default) are discarded, so sprites have hard, pixel art edges. Lower `alphaTest` for softer edges; the value is shared by all scenes. Fading a whole sprite with `quad.setAlpha()` is not affected, because the test only looks at the texture's alpha.
 
 ### Fog, palette or wireframe appear in the wrong scene
 

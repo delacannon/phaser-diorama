@@ -93,7 +93,9 @@ export interface PointLight {
 }
 
 /**
- * Level data, compatible with the level files written by Impact's Weltmeister.
+ * Level data: the entities to spawn and the layers of the map. The JSON level files of
+ * the Weltmeister editor have this shape, and `levelFromTilemap()` builds it from a
+ * Phaser tilemap.
  *
  * @since 1.0.0
  */
@@ -320,7 +322,7 @@ export class World {
 
 	/**
 	 * Downward acceleration applied to the height velocity (`vel.z`) of entities, scaled
-	 * by each entity's `gravityFactor`. Like in the original engine, `vel.z` is in world
+	 * by each entity's `gravityFactor`. Note that `vel.z` is in world
 	 * units per 1/60 second (not per second, unlike `vel.x`/`vel.y`), so a gravity of 4
 	 * changes the fall speed by 240 units/s every second.
 	 *

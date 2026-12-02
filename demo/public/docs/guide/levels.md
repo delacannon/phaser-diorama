@@ -1,6 +1,6 @@
 # Levels
 
-A level is a `LevelData` object: a list of entities and a list of layers. Each layer is a grid of numbers with a name that says what the grid is for. The format is the one of Weltmeister, the level editor of the Impact engine, so Weltmeister levels load unchanged; Phaser tilemaps (for example from Tiled) are converted with `levelFromTilemap()`, and levels can just as well be built in code.
+A level is a `LevelData` object: a list of entities and a list of layers. Each layer is a grid of numbers with a name that says what the grid is for. The format is also the one of the Weltmeister level editor, so its levels load unchanged; Phaser tilemaps (for example from Tiled) are converted with `levelFromTilemap()`, and levels can just as well be built in code.
 
 ```ts
 diorama.loadLevel(level);
@@ -82,7 +82,7 @@ When every entity of the level exists, the world calls `ready()` on each of them
 
 ## Weltmeister levels
 
-Weltmeister saves a level as a JavaScript module for Impact. The level data is the JSON object between the comments `/*JSON[*/` and `/*]JSON*/` in that file, and it can be passed to `loadLevel()` as it is. One way to load it with Phaser is to load the file as text and cut the JSON out:
+Weltmeister saves a level as a JavaScript module. The level data is the JSON object between the comments `/*JSON[*/` and `/*]JSON*/` in that file, and it can be passed to `loadLevel()` as it is. One way to load it with Phaser is to load the file as text and cut the JSON out:
 
 ```ts
 // In preload(): this.load.text('level1', 'lib/game/levels/level1.js');

@@ -54,4 +54,4 @@ if (settings) {
 - `tracker` is an optional function that returns the current head pose, `{ position, rotation }`, for example from WebXR or the device orientation. The renderer uses the pose to place the HUD; turning the world camera with the head is up to you, by reading the same pose and passing it to `camera.setRotation()`.
 - `onReset` is called by `settings.reset()`, for example to re-center the tracking source.
 
-The original TwoPointFive targeted the WebVR API, which no longer exists. The plugin does not start WebXR sessions; it only renders the two views. Picking and `worldToScreen()` ignore the stereo mode, and the sky is not corrected for the two eyes. [Wisp Hunt](../../../fps.html) toggles stereo rendering with the `C` key.
+The plugin does not start WebXR sessions; it only renders the two views. Picking and `worldToScreen()` ignore the stereo mode, and the sky is not corrected for the two eyes. [Wisp Hunt](../../../fps.html) toggles stereo rendering with the `C` key.

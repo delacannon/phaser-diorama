@@ -18,8 +18,7 @@ export type GLTexture = Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper;
 
 /**
  * @classdesc
- * A Phaser texture, prepared for the Diorama renderer (the equivalent of Impact's
- * `ig.Image` with the tpf additions).
+ * A Phaser texture, prepared for the Diorama renderer.
  *
  * It is a thin layer over Phaser's own classes:
  *  - the pixels come from a `Phaser.Textures.Texture` of the game's Texture Manager

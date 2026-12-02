@@ -1,6 +1,6 @@
 # Entities
 
-Everything that moves or can be interacted with is an entity: the player, enemies, projectiles, pickups, doors, particles. An entity is an instance of a subclass of `Entity`. It has a 2D collision box on the map, a height, physics in the style of the Impact engine, and usually a sprite that is drawn as a quad in the 3D world.
+Everything that moves or can be interacted with is an entity: the player, enemies, projectiles, pickups, doors, particles. An entity is an instance of a subclass of `Entity`. It has a 2D collision box on the map, a height, simple arcade physics (velocity, acceleration, friction, gravity, bounce), and usually a sprite that is drawn as a quad in the 3D world.
 
 ## Defining an entity
 
@@ -113,7 +113,7 @@ The pool belongs to exactly the class it was enabled for; subclasses need their 
 
 ### The vertical speed
 
-The vertical speed keeps the unit of the original engine, which moved entities by `vel.z` every frame at 60 frames per second. The plugin scales the movement by the frame time, so it is frame rate independent, but the unit stayed: `vel.z = 5` means 5 world units per 1/60 second, which is 300 units per second. `world.gravity` is in the same unit per second: a gravity of 4 changes the fall speed by 4 units per 1/60 second every second, that is 240 units per second squared. To move up at S units per second, set `vel.z = S / 60`.
+The vertical speed has its own unit: it is measured per 1/60 second, not per second. The movement is scaled by the frame time, so it is frame rate independent, but `vel.z = 5` means 5 world units per 1/60 second, which is 300 units per second. `world.gravity` is in the same unit per second: a gravity of 4 changes the fall speed by 4 units per 1/60 second every second, that is 240 units per second squared. To move up at S units per second, set `vel.z = S / 60`.
 
 A jump is an upward speed while the entity stands on the floor:
 

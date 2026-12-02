@@ -116,7 +116,7 @@ new Phaser.Game({
 
 ### Levels
 
-`LevelData` = `{ entities: [{ type, x, y, settings? }], layer: [...] }` — same JSON as Impact's Weltmeister.
+`LevelData` = `{ entities: [{ type, x, y, settings? }], layer: [...] }` — the same JSON the Weltmeister level editor writes.
 Layers are found by name: `floor`, `ceiling`, `walls`, `light`, `collision` (same tilesize); `tilesetName` = Phaser texture key; `data` = rows of 1-based tile numbers, 0 = empty. Optional: `heights`, `ceilingHeights`, `stairs`, `light-*` (below).
 
 **Tiled / Phaser tilemaps:**
@@ -134,7 +134,7 @@ Tile layers use the names above; objects of object layers become entities (objec
 
 Subclass `Entity`; spawn through level data or `world.spawnEntity(Class, x, y, settings)`; remove with `kill()`.
 
-- Physics like Impact: `vel`, `accel`, `friction`, `maxVel`, `bounciness`, `gravityFactor`; world collision through the `collision` layer.
+- Arcade style physics: `vel`, `accel`, `friction`, `maxVel`, `bounciness`, `gravityFactor`; world collision through the `collision` layer.
 - Entity vs. entity: `type` / `checkAgainst` (`Entity.TYPE.A/B/BOTH`) → `check(other)`; `collides` (`Entity.COLLIDES.*`) → `collideWith(other, axis)`.
 - Override `update()` (call `super.update()` for physics) and `draw()`.
 - Sprites: a grid sheet `new AnimationSheet('blob', 64, 64)`, or frames of a Phaser atlas / sprite sheet `AnimationSheet.atlas('knight', ['idle', 'walk1', 'walk2'])` (trimmed frames ok, rotated not). Then `addAnim(name, frameTime, [frameNumbers])`.
@@ -149,7 +149,7 @@ Either Phaser Game Objects over `diorama.view`, or the engine `Hud` (same render
 `LoadingScreen` = spinning 3D block + progress bar: `diorama.drawCallback = new LoadingScreen(diorama).draw`.
 `DebugOverlay` shows fps / draw calls / quads / sectors.
 
-## Features beyond the original engine
+## Features
 
 All optional. Level without these layers/properties renders through the original flat path, unchanged.
 
@@ -165,7 +165,7 @@ All optional. Level without these layers/properties renders through the original
 Engine generates walls floor→ceiling, risers between floor levels, ceiling drops, stair steps (texture-aligned, light-mapped, still static sector meshes).
 Physics: `entity.stepHeight` (max climbable step), `entity.height` (body, ceiling collision + z overlap in entity checks), `entity.standing`, falling off ledges, jumping (`vel.z`). Stairs = smooth ramp for logic; `ramps` look smooth too. `world.setStairs(tx, ty, dir, ramp)` changes a tile at runtime. `world.getFloorHeight(x, y)`, `world.getCeilingHeight(x, y)`. Projectiles hit steps/floor/ceiling. Collision trace takes `z, stepHeight, bodyHeight`.
 
-**Diagonal walls** — collision tile `DIAGONAL.SE / NE / SW / NW` (= 2 / 13 / 24 / 35, Impact's 45° slope tiles; named after the solid corner): a floor tile cut by a wall from corner to corner, for octagonal rooms and angled corridors. The tile needs `floor` (+ `ceiling`), a `walls` tile (texture of the diagonal face) and the collision value. Entities slide along it (`trace().collision.slope = { nx, ny }`), bouncy ones reflect, `canSee()` is blocked. Floor/ceiling of the tile stay full squares (visible from outside/above only).
+**Diagonal walls** — collision tile `DIAGONAL.SE / NE / SW / NW` (= 2 / 13 / 24 / 35, Weltmeister's 45° slope tiles; named after the solid corner): a floor tile cut by a wall from corner to corner, for octagonal rooms and angled corridors. The tile needs `floor` (+ `ceiling`), a `walls` tile (texture of the diagonal face) and the collision value. Entities slide along it (`trace().collision.slope = { nx, ny }`), bouncy ones reflect, `canSee()` is blocked. Floor/ceiling of the tile stay full squares (visible from outside/above only).
 
 **Lighting**
 - Multiple light layers: `light` × any `light-*` layer (tileset palette or `colors: 0xRRGGBB[][]`) → brightness layer + color layer, dimmed corridors.
@@ -244,7 +244,7 @@ WebGL context loss handled (resources rebuilt lazily).
 
 ## Differences / limits
 
-- Collision map: solid tiles plus the four 45° diagonal tiles (below). Impact's other slope tiles (22°, 67°…) and one-way tiles are not ported; they count as solid.
+- Collision map: solid tiles plus the four 45° diagonal tiles (below). Weltmeister's other slope tiles (22°, 67°…) and one-way tiles are not ported; they count as solid.
 - Stereo: side-by-side with pluggable head tracker (`StereoSettings.tracker`). Original targeted the removed WebVR API; no WebXR session handling included.
 - `pos.z += vel.z` now scaled by `tick * 60` → frame-rate independent.
 - Exact horizontal fov for culling (original approximated `fov * aspect`).

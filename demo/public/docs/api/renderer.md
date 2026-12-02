@@ -12,8 +12,7 @@ Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 class DioramaImage
 ```
 
-A Phaser texture, prepared for the Diorama renderer (the equivalent of Impact's
-`ig.Image` with the tpf additions).
+A Phaser texture, prepared for the Diorama renderer.
 
 It is a thin layer over Phaser's own classes:
  - the pixels come from a `Phaser.Textures.Texture` of the game's Texture Manager
@@ -1158,7 +1157,7 @@ setFog(color?: number | false, near?: number, far?: number, max?: number): void
 
 Enables fog with the given color (0xRRGGBB); call without arguments or with
 `false` to disable. The fog fades fragments towards the fog color between the
-depths `near` and `far`, up to `max` (80% by default, like the original engine;
+depths `near` and `far`, up to `max` (80% by default;
 use 1 to let the world vanish completely, e.g. together with `world.cullDistance`
 and a matching clear color). Quads waiting in the batch are
 drawn with the previous settings first.

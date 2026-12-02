@@ -924,7 +924,7 @@ export class Renderer {
 	/**
 	 * Enables fog with the given color (0xRRGGBB); call without arguments or with
 	 * `false` to disable. The fog fades fragments towards the fog color between the
-	 * depths `near` and `far`, up to `max` (80% by default, like the original engine;
+	 * depths `near` and `far`, up to `max` (80% by default;
 	 * use 1 to let the world vanish completely, e.g. together with `world.cullDistance`
 	 * and a matching clear color). Quads waiting in the batch are
 	 * drawn with the previous settings first.

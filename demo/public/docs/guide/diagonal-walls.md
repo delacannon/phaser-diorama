@@ -19,7 +19,7 @@ The four values are named after the corner of the tile that is solid:
 | `DIAGONAL.SW` | 24 | south west (bottom left) |
 | `DIAGONAL.SE` | 2 | south east (bottom right) |
 
-The numbers are those of the 45 degree slope tiles of Impact's collision tileset, so collision layers drawn in Weltmeister work unchanged. For example, the top left corner of an octagonal room gets `DIAGONAL.NW`: its north west half is solid and the wall runs from the tile's south west corner to its north east corner.
+The numbers match the 45 degree slope tiles of Weltmeister's collision tileset, so collision layers drawn there work unchanged. For example, the top left corner of an octagonal room gets `DIAGONAL.NW`: its north west half is solid and the wall runs from the tile's south west corner to its north east corner.
 
 ```ts
 const C = DIAGONAL;

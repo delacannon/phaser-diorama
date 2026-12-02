@@ -6,7 +6,7 @@ The plugin has several independent ways to light a level and to set its mood. Li
 
 A light map gives every tile a color that its floor, ceiling and wall faces are multiplied with. It is the main tool for dark corridors, lit rooms and coloured areas, and it costs nothing at runtime because the colors are baked into the static world meshes when the level is loaded.
 
-The `light` layer of a level works like in the original engine: its values are 1-based tile numbers of a tileset image, and the color of a tile number is the color of the **top left pixel** of that tile in the image. 0, and numbers beyond the last tile of the tileset, mean full brightness. The tiles of the light tileset have the same size as the level's tiles.
+The `light` layer of a level works with a light tileset: its values are 1-based tile numbers of a tileset image, and the color of a tile number is the color of the **top left pixel** of that tile in the image. 0, and numbers beyond the last tile of the tileset, mean full brightness. The tiles of the light tileset have the same size as the level's tiles.
 
 ```ts
 // A tileset whose tiles are filled with shades of grey and a few colors
@@ -89,7 +89,7 @@ Fog fades the world towards a color with the distance from the camera. It is a s
 diorama.renderer.setFog(0x041928, 128, 512);
 ```
 
-The fragments take on more and more of the fog color between the depths `near` and `far` (in world units along the view direction), up to `max`. By default `max` is 0.8, like in the original engine, so distant walls stay faintly visible. With a `max` of 1 the distance vanishes completely, which looks best together with a matching background color and `world.cullDistance`, so that nothing beyond the fog is drawn at all:
+The fragments take on more and more of the fog color between the depths `near` and `far` (in world units along the view direction), up to `max`. By default `max` is 0.8, so distant walls stay faintly visible. With a `max` of 1 the distance vanishes completely, which looks best together with a matching background color and `world.cullDistance`, so that nothing beyond the fog is drawn at all:
 
 ```ts
 const FOG = 0x101018;

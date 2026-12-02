@@ -45,8 +45,8 @@ export const WHITE: Color = { r: 1, g: 1, b: 1 };
 
 /**
  * Collision tile numbers of the diagonal (45 degree) walls, named after the corner of
- * the tile that is solid. They are the numbers of the 45 degree slope tiles of Impact's
- * collision tileset, so collision layers drawn in Weltmeister work unchanged.
+ * the tile that is solid. The numbers match the 45 degree slope tiles of the collision
+ * tileset of the Weltmeister level editor, so such collision layers work unchanged.
  *
  * A diagonal tile is a floor tile (it needs a tile in the `floor` layer) of which one
  * triangular half is solid. Its tile in the `walls` layer is the texture of the wall

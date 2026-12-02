@@ -46,7 +46,7 @@ let nextEntityId = 1;
  * @classdesc
  * Base class for everything that lives in the 3D world.
  *
- * Game logic is 2D, exactly like in Impact: `pos.x/y` is the position on the
+ * Game logic is 2D: `pos.x/y` is the position on the
  * map and `size` the collision box. On top of that each entity has a `z`
  * property for `pos`, `vel` and `accel` that determines its vertical position
  * and speed in the world. An entity is drawn as a (billboard) quad.
@@ -135,7 +135,7 @@ export class Entity implements SectorEntity {
 	last = { x: 0, y: 0 };
 	/**
 	 * Velocity. `x`/`y` are in pixels per second on the map. `z` is the vertical speed
-	 * in world units per 1/60 second (the per frame unit of the original engine);
+	 * in world units per 1/60 second (a per frame unit at 60 fps);
 	 * positive is up.
 	 *
 	 * @since 1.0.0

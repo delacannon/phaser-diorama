@@ -1,6 +1,6 @@
 # API reference: time
 
-The Impact style Timer and the global game clock it runs on
+The Timer and the global game clock it runs on
 
 Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 
@@ -12,7 +12,7 @@ Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 class Timer
 ```
 
-Impact style timer. All timers share one game clock (`Timer.time`) that is advanced
+A countdown and stopwatch timer. All timers share one game clock (`Timer.time`) that is advanced
 once per frame by the Diorama plugin, from the update of the scene that uses it (scaled
 by `Timer.timeScale` and the scene's `time.timeScale`; it stands still while that scene is paused). A timer
 itself only stores points in time on that clock, so it needs no update call.

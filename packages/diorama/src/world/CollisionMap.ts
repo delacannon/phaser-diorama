@@ -4,7 +4,6 @@ import { DIAGONAL_CORNERS, type DiagonalCorner } from './const.js';
 
 /**
  * The result of `CollisionMap.trace()`: where a moved box ends up and what it hit.
- * The shape matches the trace result of Impact's `ig.CollisionMap`.
  *
  * @since 1.0.0
  */
@@ -26,8 +25,8 @@ export interface TraceResult {
 
 /**
  * @classdesc
- * Tile based collision map, a port of Impact's `ig.CollisionMap` trace
- * algorithm. Every non-zero tile is solid, except the diagonal tiles of DIAGONAL,
+ * Tile based collision map: moves boxes over a grid of tiles and stops them at solid
+ * tiles (a swept, tile by tile trace). Every non-zero tile is solid, except the diagonal tiles of DIAGONAL,
  * of which only one triangular half is solid.
  *
  * With a `heightMap` assigned, tiles also block when their floor is more than

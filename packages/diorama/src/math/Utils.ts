@@ -38,7 +38,7 @@ export function toDeg(rad: number): number {
 }
 
 /**
- * Clamps a value to the range [min, max] (Impact's Number.limit). The lower bound is
+ * Clamps a value to the range [min, max]. The lower bound is
  * checked first, so `min` is returned if `min` is greater than `max` and `v` is below it.
  *
  * @since 1.0.0
@@ -54,8 +54,7 @@ export function limit(v: number, min: number, max: number): number {
 }
 
 /**
- * Re-maps `v` linearly from the range [istart, istop] to [ostart, ostop] (Impact's
- * Number.map). The result is not clamped: values outside the input range are
+ * Re-maps `v` linearly from the range [istart, istop] to [ostart, ostop]. The result is not clamped: values outside the input range are
  * extrapolated. `istart` and `istop` must differ, otherwise the result is not finite.
  *
  * @since 1.0.0

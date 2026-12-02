@@ -12,7 +12,7 @@ camera.setRotation(pitch, roll, yaw);
 
 `setPosition()` takes the map position in pixels and a height. The height is stored unchanged as the vertical GL space coordinate, and in GL space the base floor lies half a tile below 0. A height of 0 therefore puts the camera half a tile above the base floor, at the middle of a regular wall, which is a good eye height for a first person view. To place the camera at `h` world units above the base floor, pass `h - world.tilesize / 2`. A player standing on a raised floor at `pos.z` gets the same eye height by passing `player.pos.z`.
 
-`setRotation()` takes pitch, roll and yaw, in radians, in that order, while the `rotation` array stores them as `[pitch, yaw, roll]`. Read the current yaw as `camera.rotation[1]`. The position array is likewise `[map x, up, map y]`. The order of both comes from the original engine.
+`setRotation()` takes pitch, roll and yaw, in radians, in that order, while the `rotation` array stores them as `[pitch, yaw, roll]`. Read the current yaw as `camera.rotation[1]`. The position array is likewise `[map x, up, map y]`. Both orders are those of GL space, where y points up.
 
 Both calls only store values; the view matrix is rebuilt from them when the frame is drawn, so the camera can be set any number of times per frame.
 

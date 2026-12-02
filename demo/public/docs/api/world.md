@@ -12,8 +12,8 @@ Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 class CollisionMap extends TileMap
 ```
 
-Tile based collision map, a port of Impact's `ig.CollisionMap` trace
-algorithm. Every non-zero tile is solid, except the diagonal tiles of DIAGONAL,
+Tile based collision map: moves boxes over a grid of tiles and stops them at solid
+tiles (a swept, tile by tile trace). Every non-zero tile is solid, except the diagonal tiles of DIAGONAL,
 of which only one triangular half is solid.
 
 With a `heightMap` assigned, tiles also block when their floor is more than
@@ -1889,7 +1889,7 @@ gravity: number
 ```
 
 Downward acceleration applied to the height velocity (`vel.z`) of entities, scaled
-by each entity's `gravityFactor`. Like in the original engine, `vel.z` is in world
+by each entity's `gravityFactor`. Note that `vel.z` is in world
 units per 1/60 second (not per second, unlike `vel.x`/`vel.y`), so a gravity of 4
 changes the fall speed by 240 units/s every second.
 
@@ -2466,7 +2466,9 @@ Number of steps per stairs tile; values below 1 count as 1. Default: 4
 interface LevelData
 ```
 
-Level data, compatible with the level files written by Impact's Weltmeister.
+Level data: the entities to spawn and the layers of the map. The JSON level files of
+the Weltmeister editor have this shape, and `levelFromTilemap()` builds it from a
+Phaser tilemap.
 
 ### LevelData.entities
 
@@ -2909,7 +2911,6 @@ interface TraceResult
 ```
 
 The result of `CollisionMap.trace()`: where a moved box ends up and what it hit.
-The shape matches the trace result of Impact's `ig.CollisionMap`.
 
 ### TraceResult.collision
 
@@ -2999,8 +3000,8 @@ const DIAGONAL: {
 ```
 
 Collision tile numbers of the diagonal (45 degree) walls, named after the corner of
-the tile that is solid. They are the numbers of the 45 degree slope tiles of Impact's
-collision tileset, so collision layers drawn in Weltmeister work unchanged.
+the tile that is solid. The numbers match the 45 degree slope tiles of the collision
+tileset of the Weltmeister level editor, so such collision layers work unchanged.
 
 A diagonal tile is a floor tile (it needs a tile in the `floor` layer) of which one
 triangular half is solid. Its tile in the `walls` layer is the texture of the wall

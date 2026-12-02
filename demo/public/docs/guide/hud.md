@@ -100,7 +100,7 @@ The options and their defaults are listed in `CanvasFontOptions`: `fontFamily` (
 
 ## Loading screen
 
-`LoadingScreen` is the loading screen of the original engine: a spinning block that turns faster as loading progresses, and a progress bar. It is drawn instead of the world while its `draw` function is the plugin's `drawCallback`, so set up the plugin in `preload()`:
+`LoadingScreen` is a ready-made 3D loading screen: a spinning block that turns faster as loading progresses, and a progress bar. It is drawn instead of the world while its `draw` function is the plugin's `drawCallback`, so set up the plugin in `preload()`:
 
 ```ts
 preload(): void {

@@ -1,6 +1,6 @@
 # Heights, stairs and ramps
 
-In a flat level every floor is at height 0 and every ceiling at `tilesize`. Four optional layers give each tile its own floor and ceiling height and turn tiles into stairs or ramps. The plugin then builds the extra geometry (walls of the right height, the faces between floors of different heights, steps) and the entity physics take the heights into account. A level without these layers is drawn by the simpler flat path of the original engine, unchanged.
+In a flat level every floor is at height 0 and every ceiling at `tilesize`. Four optional layers give each tile its own floor and ceiling height and turn tiles into stairs or ramps. The plugin then builds the extra geometry (walls of the right height, the faces between floors of different heights, steps) and the entity physics take the heights into account. A level without these layers is drawn by a simpler and faster flat path.
 
 ## The height layers
 

@@ -22,7 +22,7 @@ The plugin is deliberately small, and some things are outside of what it does:
 - There is exactly one floor and one ceiling per tile. Rooms above rooms, bridges you can walk under and multi storey buildings are not possible.
 - Walls are whole tiles or, with [diagonal walls](./diagonal-walls.md), 45 degree cuts through a tile. There are no arbitrary angles, curved walls or free 3D models.
 - Entities are flat quads, usually sprites that always face the camera. They are not 3D models, although you can build simple shapes out of several quads in a custom `draw()`.
-- Collision is the 2D collision of the Impact engine: boxes on a tile grid, plus heights and steps. There is no 3D physics engine.
+- Collision is 2D: boxes on a tile grid, plus heights, steps and diagonal walls. There is no 3D physics engine; use Phaser's own physics or your own code for anything beyond that.
 - Only the WebGL renderer of Phaser is supported (`type: Phaser.WEBGL`). Compressed textures can not be used as level or sprite images.
 - At most six dynamic point lights are applied at once, and per-pixel lights cost fill rate on weak devices.
 - The stereo mode renders side by side images, but it does not start WebXR sessions for you, and the sky is not corrected for stereo.

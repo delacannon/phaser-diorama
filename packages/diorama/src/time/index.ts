@@ -1,2 +1,2 @@
-// time: the Impact style Timer and the global game clock it runs on
+// time: the Timer and the global game clock it runs on
 export { Timer } from './Timer.js';

@@ -1,6 +1,6 @@
 /**
  * @classdesc
- * Impact style timer. All timers share one game clock (`Timer.time`) that is advanced
+ * A countdown and stopwatch timer. All timers share one game clock (`Timer.time`) that is advanced
  * once per frame by the Diorama plugin, from the update of the scene that uses it (scaled
  * by `Timer.timeScale` and the scene's `time.timeScale`; it stands still while that scene is paused). A timer
  * itself only stores points in time on that clock, so it needs no update call.

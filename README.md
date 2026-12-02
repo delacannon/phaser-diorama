@@ -135,10 +135,10 @@ Continue with the **[guide](https://delacannon.github.io/phaser-diorama/docs.htm
 
 ## Features
 
-- **Levels** from Impact's Weltmeister JSON, from Tiled / Phaser tilemaps (`levelFromTilemap()`), or built in code. Floor, ceiling and wall layers may use different tilesets; animated tiles.
+- **Levels** from Weltmeister JSON, from Tiled / Phaser tilemaps (`levelFromTilemap()`), or built in code. Floor, ceiling and wall layers may use different tilesets; animated tiles.
 - **Heights, stairs and ramps:** per tile floor and ceiling heights, stepped stairs and smooth ramps, with physics that walks up and down them.
-- **Diagonal walls:** 45° wall tiles (Impact's slope tile numbers) for octagonal rooms and angled corridors; entities slide along them, bouncy ones reflect.
-- **Entities** with Impact style physics and collision, a body height for 3D overlap tests, pooling, billboards or free standing quads, grid sheets, atlas frames, Phaser animations and `flipX`.
+- **Diagonal walls:** 45° wall tiles for octagonal rooms and angled corridors; entities slide along them, bouncy ones reflect.
+- **Entities** with arcade style physics and tile collision, a body height for 3D overlap tests, pooling, billboards or free standing quads, grid sheets, atlas frames, Phaser animations and `flipX`.
 - **Lighting:** baked light map layers in any colour, up to 6 dynamic point lights, ambient tint, flashes, fog, a 360° sky panorama.
 - **Runtime level editing:** change tiles, floor and ceiling heights, stairs and ramps, carve and fill walls — lifts, sinking blocks, gates, destructible walls, endless generated worlds. Only the affected sectors are rebuilt.
 - **Cameras:** first person, chase, side view or top-down; `screenToWorld()` and `worldToScreen()` for picking and for UI anchored to the world.

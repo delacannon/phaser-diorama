@@ -13,7 +13,7 @@ Entities follow this scheme. `entity.pos.x` and `entity.pos.y` are the top left 
 
 Inside the renderer, positions are stored in GL space, where the second coordinate points up: a point is `[map x, up, map y]`. The camera position and the position of a raw `Quad` are in GL space, and in GL space the base floor lies half a tile below 0. That is why `camera.setPosition(x, y, 0)` puts the camera half a tile above the base floor, at the middle of a regular wall, which is a natural eye height. The functions that take a height for you, such as `diorama.screenToWorld()`, `diorama.worldToScreen()` and `world.getFloorHeight()`, all use heights above the base floor. The [Camera and picking](./camera.md) chapter has the details and the conversion.
 
-Angles on the map follow `Math.atan2`: `entity.angleTo(other)` returns 0 for a target towards positive map x (east) and `Math.PI / 2` for one towards positive map y (south). The camera's yaw uses the convention of the original engine instead; how the two relate is shown in [Camera and picking](./camera.md#directions-and-angles).
+Angles on the map follow `Math.atan2`: `entity.angleTo(other)` returns 0 for a target towards positive map x (east) and `Math.PI / 2` for one towards positive map y (south). The camera's yaw uses a different convention; how the two relate is shown in [Camera and picking](./camera.md#directions-and-angles).
 
 ## The view is a Phaser Image
 
