@@ -78,56 +78,66 @@ Needs Phaser `^4.2.0` and the WebGL renderer. ES module with TypeScript types. W
 
 ```ts
 import * as Phaser from 'phaser';
-import { DioramaPlugin, Entity, AnimationSheet, type LevelData } from 'phaser-diorama';
+import {
+  DioramaPlugin,
+  Entity,
+  AnimationSheet,
+  type LevelData,
+} from 'phaser-diorama';
 
 class Blob extends Entity {
-	override size = { x: 16, y: 16 };                        // 2D collision box on the map
-	override animSheet = new AnimationSheet('blob', 64, 64); // Phaser texture key, frame size
-	override init(x: number, y: number, settings?: Record<string, unknown>): void {
-		super.init(x, y, settings);
-		this.addAnim('idle', 0.1, [0, 1, 2, 1]);
-	}
+  override size = { x: 16, y: 16 }; // 2D collision box on the map
+  override animSheet = new AnimationSheet('blob', 64, 64); // Phaser texture key, frame size
+  override init(
+    x: number,
+    y: number,
+    settings?: Record<string, unknown>,
+  ): void {
+    super.init(x, y, settings);
+    this.addAnim('idle', 0.1, [0, 1, 2, 1]);
+  }
 }
 
 class Game extends Phaser.Scene {
-	declare diorama: DioramaPlugin;                          // added by the plugin
+  declare diorama: DioramaPlugin; // added by the plugin
 
-	preload(): void {
-		this.load.image('tiles', 'tiles.png');               // tileset with 64 px tiles
-		this.load.image('blob', 'blob.png');
-	}
+  preload(): void {
+    this.load.image('tiles', 'tiles.png'); // tileset with 64 px tiles
+    this.load.image('blob', 'blob.png');
+  }
 
-	create(): void {
-		const diorama = this.diorama.setup({ fov: 75 });     // renderer, camera, world and view
-		diorama.world.registerEntities({ Blob });            // names used in the level data
-		diorama.loadLevel(level);                            // or levelFromTilemap(tilemap) for Tiled
-		diorama.renderer.setFog(0x041928, 128, 512);
-		diorama.camera.setPosition(160, 160, 0);
-	}
+  create(): void {
+    const diorama = this.diorama.setup({ fov: 75 }); // renderer, camera, world and view
+    diorama.world.registerEntities({ Blob }); // names used in the level data
+    diorama.loadLevel(level); // or levelFromTilemap(tilemap) for Tiled
+    diorama.renderer.setFog(0x041928, 128, 512);
+    diorama.camera.setPosition(160, 160, 0);
+  }
 
-	override update(): void {
-		const camera = this.diorama.camera;                  // turn slowly on the spot
-		camera.setRotation(0, 0, camera.rotation[1] + 0.5 * this.diorama.tick);
-	}
+  override update(): void {
+    const camera = this.diorama.camera; // turn slowly on the spot
+    camera.setRotation(0, 0, camera.rotation[1] + 0.5 * this.diorama.tick);
+  }
 }
 
 // 0 = empty, other numbers are 1-based tiles of the tileset
 const rows = ['#####', '#...#', '#...#', '#...#', '#####'];
-const grid = (wall: number, open: number): number[][] => rows.map(r => [...r].map(c => (c === '#' ? wall : open)));
+const grid = (wall: number, open: number): number[][] =>
+  rows.map((r) => [...r].map((c) => (c === '#' ? wall : open)));
 const level: LevelData = {
-	entities: [{ type: 'Blob', x: 150, y: 100 }],
-	layer: [
-		{ name: 'floor', tilesize: 64, tilesetName: 'tiles', data: grid(0, 1) },
-		{ name: 'ceiling', tilesize: 64, tilesetName: 'tiles', data: grid(0, 2) },
-		{ name: 'walls', tilesize: 64, tilesetName: 'tiles', data: grid(3, 0) },
-		{ name: 'collision', tilesize: 64, data: grid(1, 0) }
-	]
+  entities: [{ type: 'Blob', x: 150, y: 100 }],
+  layer: [
+    { name: 'floor', tilesize: 64, tilesetName: 'tiles', data: grid(0, 1) },
+    { name: 'ceiling', tilesize: 64, tilesetName: 'tiles', data: grid(0, 2) },
+    { name: 'walls', tilesize: 64, tilesetName: 'tiles', data: grid(3, 0) },
+    { name: 'collision', tilesize: 64, data: grid(1, 0) },
+  ],
 };
 
 new Phaser.Game({
-	type: Phaser.WEBGL,
-	plugins: { scene: [DioramaPlugin.config()] },          // every scene gets this.diorama
-	scene: [Game]
+  type: Phaser.WEBGL,
+  plugins: { scene: [DioramaPlugin.config()] }, // every scene gets this.diorama
+  scene: [Game],
 });
 ```
 
@@ -150,11 +160,11 @@ Continue with the **[guide](https://delacannon.github.io/phaser-diorama/docs.htm
 
 ## Repository
 
-| Path | What |
-|---|---|
-| [`packages/diorama`](packages/diorama) | The plugin, published to npm as [`phaser-diorama`](https://www.npmjs.com/package/phaser-diorama). Fully documented sources, unit tests. |
-| [`demo`](demo) | The demo site: start page, 16 example games, documentation. Deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). |
-| [`demo/public/docs`](demo/public/docs) | The guide and the API reference as Markdown. |
+| Path                                   | What                                                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`packages/diorama`](packages/diorama) | The plugin, published to npm as [`phaser-diorama`](https://www.npmjs.com/package/phaser-diorama). Fully documented sources, unit tests.               |
+| [`demo`](demo)                         | The demo site: start page, 16 example games, documentation. Deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). |
+| [`demo/public/docs`](demo/public/docs) | The guide and the API reference as Markdown.                                                                                                          |
 
 ```sh
 pnpm install
@@ -166,7 +176,7 @@ pnpm build        # plugin (ESM + types + script build) and the static demo site
 
 ## Credits
 
-Based on [TwoPointFive](https://github.com/phoboslab/twopointfive) by Dominic Szablewski (MIT). Built for [Phaser](https://phaser.io) by Phaser Studio. Fonts on the demo site: Silkscreen and Pixelify Sans (SIL Open Font License).
+Based on [TwoPointFive](https://github.com/phoboslab/twopointfive) by Dominic Szablewski (MIT). Built for [Phaser](https://phaser.io). Fonts on the demo site: Silkscreen and Pixelify Sans (SIL Open Font License).
 
 ## License
 
