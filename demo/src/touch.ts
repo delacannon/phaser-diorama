@@ -109,6 +109,8 @@ const LAYOUTS: Record<string, Layout> = {
 		top: [RESTART]
 	},
 	platform: { stick: { left: 'A', right: 'D' }, buttons: [{ label: 'JUMP', key: 'SPACE' }], top: [RESTART] },
+	flutter: { buttons: [{ label: 'FLAP', key: 'SPACE' }], top: [RESTART] },
+	leap: { buttons: [{ label: 'JUMP', key: 'SPACE' }], top: [RESTART] },
 	somna: { stick: { left: 'A', right: 'D' }, buttons: [{ label: 'JUMP', key: 'SPACE' }], top: [RESTART] },
 	slopes: {
 		stick: { left: 'A', right: 'D' },
@@ -132,6 +134,11 @@ const LAYOUTS: Record<string, Layout> = {
 		stick: { ...ARROWS, fourWay: true },
 		buttons: [{ label: 'OK', key: 'Z' }, { label: 'BACK', key: 'X' }],
 		top: [RESTART]
+	},
+	tactics: {
+		stick: { ...ARROWS, fourWay: true },
+		buttons: [{ label: 'OK', key: 'ENTER' }, { label: 'BACK', key: 'ESC' }],
+		top: [RESTART, { label: '⟲', key: 'Q' }, { label: '⟳', key: 'E' }]
 	},
 	defense: { buttons: [{ label: 'NEXT', key: 'N' }], top: [RESTART, ...['1', '2', '3'].map(n => ({ label: n, key: n }))] },
 	puzzle: { stick: { ...ARROWS, fourWay: true }, buttons: [{ label: 'UNDO', key: 'Z' }], top: [RESTART] },

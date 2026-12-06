@@ -7,11 +7,13 @@ import { CrawlerScene } from './crawler/CrawlerScene';
 import { DanmakuScene } from './danmaku/DanmakuScene';
 import { DefenseScene } from './defense/DefenseScene';
 import { DerelictScene } from './derelict/DerelictScene';
+import { FlutterScene } from './flutter/FlutterScene';
 import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './home/HomeScene';
 import { JrpgScene } from './jrpg/JrpgScene';
 import { KanaScene } from './kana/KanaScene';
 import { LancerScene } from './lancer/LancerScene';
+import { LeapScene } from './leap/LeapScene';
 import { MazeScene } from './maze/MazeScene';
 import { OctoScene } from './octo/OctoScene';
 import { PlatformScene } from './platform/PlatformScene';
@@ -23,6 +25,7 @@ import { ShmupScene } from './shmup/ShmupScene';
 import { SlopesScene } from './slopes/SlopesScene';
 import { SomnaScene } from './somna/SomnaScene';
 import { G } from './state';
+import { TacticsScene } from './tactics/TacticsScene';
 
 /**
  * The example games of the demo; each is one scene, started from its own page:
@@ -45,10 +48,13 @@ import { G } from './state';
  *  - `lancer`   five stage arcade shoot 'em up (Nova Lancer)
  *  - `somna`    short surreal dream platformer (Somnambula)
  *  - `derelict` first person sci-fi horror shooter on a derelict ship
+ *  - `flutter`  one button flyer through pillars made of level geometry (Wisp Flutter)
+ *  - `leap`     one button rooftop runner on a generated, collapsing city (Wisp Leap)
+ *  - `tactics`  isometric turn based tactics battle on terrain with heights and ramps (Wisp Tactics)
  *  - `kana`     portrait, one finger dungeon crawler that teaches hiragana and katakana (Dungeons & Kanas)
  *  - `home`     the start page: a walkable gallery hall with a picture of every game
  */
-export type GameKey = 'game' | 'crawler' | 'shmup' | 'rail' | 'arena' | 'race' | 'platform' | 'puzzle' | 'defense' | 'maze' | 'danmaku' | 'runner' | 'slopes' | 'octo' | 'jrpg' | 'cards' | 'lancer' | 'derelict' | 'somna' | 'kana' | 'home';
+export type GameKey = 'game' | 'crawler' | 'shmup' | 'rail' | 'arena' | 'race' | 'platform' | 'puzzle' | 'defense' | 'maze' | 'danmaku' | 'runner' | 'slopes' | 'octo' | 'jrpg' | 'cards' | 'lancer' | 'derelict' | 'somna' | 'flutter' | 'leap' | 'tactics' | 'kana' | 'home';
 
 /**
  * Plugin setup shared by all scenes of the demo. Each scene that wants a 3D view calls
@@ -137,7 +143,7 @@ export function startGame(first: GameKey = 'game', options: { fill?: boolean; po
 			scene: [DioramaPlugin.config()]
 		},
 		// The first scene of the list starts automatically: the BootScene
-		scene: [BootScene, GameScene, CrawlerScene, ShmupScene, RailScene, ArenaScene, RaceScene, PlatformScene, PuzzleScene, DefenseScene, MazeScene, DanmakuScene, RunnerScene, SlopesScene, OctoScene, JrpgScene, CardsScene, LancerScene, DerelictScene, SomnaScene, KanaScene, HomeScene]
+		scene: [BootScene, GameScene, CrawlerScene, ShmupScene, RailScene, ArenaScene, RaceScene, PlatformScene, PuzzleScene, DefenseScene, MazeScene, DanmakuScene, RunnerScene, SlopesScene, OctoScene, JrpgScene, CardsScene, LancerScene, DerelictScene, SomnaScene, KanaScene, FlutterScene, LeapScene, TacticsScene, HomeScene]
 	});
 
 	// Portrait games follow the visible area of the phone: when it changes (browser bars

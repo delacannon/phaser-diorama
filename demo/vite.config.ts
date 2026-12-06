@@ -37,7 +37,10 @@ export default defineConfig({
 				lancer: fileURLToPath(new URL('./lancer.html', import.meta.url)),
 				somna: fileURLToPath(new URL('./somna.html', import.meta.url)),
 				derelict: fileURLToPath(new URL('./derelict.html', import.meta.url)),
-				kana: fileURLToPath(new URL('./kana.html', import.meta.url))
+				kana: fileURLToPath(new URL('./kana.html', import.meta.url)),
+				flutter: fileURLToPath(new URL('./flutter.html', import.meta.url)),
+				leap: fileURLToPath(new URL('./leap.html', import.meta.url)),
+				tactics: fileURLToPath(new URL('./tactics.html', import.meta.url))
 			}
 		}
 	}

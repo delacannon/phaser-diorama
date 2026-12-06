@@ -80,6 +80,11 @@ export const DEMOS: DemoInfo[] = [
 		controls: 'A/D run, Space jump, S roll'
 	},
 	{
+		key: 'flutter', title: 'Wisp Flutter', genre: 'One button flyer',
+		text: 'Tap to flap through an endless row of carved pillars. The pillars are level geometry - raised floors and lowered ceilings written ahead on a looping strip, some rewritten every frame to move - and dusk turns to night as you go.',
+		controls: 'Space / click / tap to flap'
+	},
+	{
 		key: 'rail', title: 'Wisp Rail', genre: 'Rail shooter',
 		text: 'Chase camera down a long corridor of obstacles, world-space reticles, see-through pillars, distance culling.',
 		controls: 'WASD/arrows steer, Space shoot'
@@ -88,6 +93,11 @@ export const DEMOS: DemoInfo[] = [
 		key: 'runner', title: 'Wisp Dash', genre: 'Endless runner',
 		text: 'Three lanes, jump and slide. The track never ends: a looping strip of tiles is rebuilt ahead of you at runtime, faster and denser the further you get.',
 		controls: 'A/D lanes, Space jump, S slide'
+	},
+	{
+		key: 'leap', title: 'Wisp Leap', genre: 'Rooftop runner',
+		text: 'Run the rooftops of a neon city at ever higher speed, with one button. The roofs are floor heights generated ahead with gaps sized for your speed; the plugin\'s physics stops you at facades, and buildings that give way sink by runtime level editing.',
+		controls: 'Space / click / tap to jump, hold for higher'
 	},
 	{
 		key: 'race', title: 'Wisp Circuit', genre: 'Time trial racer',
@@ -103,6 +113,11 @@ export const DEMOS: DemoInfo[] = [
 		key: 'jrpg', title: 'Wisp Tale', genre: 'JRPG',
 		text: 'A small role playing game in a diorama look: village and wilds on a tilted camera, talking villagers, a quest, shop and turn based party battles.',
 		controls: 'Arrows/WASD move, Z/Enter confirm, X/Esc cancel'
+	},
+	{
+		key: 'tactics', title: 'Wisp Tactics', genre: 'Tactics RPG',
+		text: 'A turn based tactics battle on an isometric battlefield: cliffs from floor heights, smooth ramps for roads and hills, high ground that adds damage and bow range, back attacks, a charge time turn order and an enemy AI. The camera orbits in 90° steps.',
+		controls: 'Mouse or arrows + Enter, Esc back, Q/E rotate, wheel zoom'
 	},
 	{
 		key: 'cards', title: 'Wisp Gambit', genre: 'Card battler',
