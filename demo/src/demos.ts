@@ -133,5 +133,10 @@ export const DEMOS: DemoInfo[] = [
 		key: 'puzzle', title: 'Wisp Crates', genre: 'Puzzle',
 		text: 'Push crates onto the targets. Tweened grid moves, crates and gates as live level geometry, undo.',
 		controls: 'WASD/arrows move, Z undo, R restart'
+	},
+	{
+		key: 'editor', title: 'Level Editor', genre: 'Tool',
+		text: 'Build levels on a 2D grid and see them live in 3D: walls, floor and ceiling heights, stairs, ramps, 45° walls and lights on up to 8 stacked storeys. Walk the result, then export plain LevelData.',
+		controls: 'Click paint, right click clear, F/W/C/H/S/R tools, 1-8 storey, G walk'
 	}
 ];

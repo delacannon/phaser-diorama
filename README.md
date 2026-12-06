@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Deploy demo](https://github.com/delacannon/phaser-diorama/actions/workflows/pages.yml/badge.svg)](https://github.com/delacannon/phaser-diorama/actions/workflows/pages.yml)
 
-### [▶ Live demo: 16 example games](https://delacannon.github.io/phaser-diorama/) · [Documentation](https://delacannon.github.io/phaser-diorama/docs.html) · [npm](https://www.npmjs.com/package/phaser-diorama)
+### [▶ Live demo: 23 example games + level editor](https://delacannon.github.io/phaser-diorama/) · [Documentation](https://delacannon.github.io/phaser-diorama/docs.html) · [npm](https://www.npmjs.com/package/phaser-diorama)
 
 <a href="https://delacannon.github.io/phaser-diorama/"><img src="docs/home.png" alt="The demo site: a walkable 3D museum built with phaser-diorama, with one exhibit per example game" width="100%"></a>
 
@@ -56,6 +56,22 @@ Every game is one Phaser scene with fully commented code in [`demo/src`](demo/sr
 <tr>
 <td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/defense.html"><img src="demo/public/thumbs/defense.png" alt="Wisp Siege screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/defense.html">Wisp Siege</a></b> — tower defense.</td>
 <td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/puzzle.html"><img src="demo/public/thumbs/puzzle.png" alt="Wisp Crates screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/puzzle.html">Wisp Crates</a></b> — crate pushing puzzle.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/lancer.html"><img src="demo/public/thumbs/lancer.png" alt="Nova Lancer screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/lancer.html">Nova Lancer</a></b> — five stage arcade shoot 'em up: layered parallax scenery, slopes and crushers in the height map, a force orb, charge beam and five multi-part bosses.</td>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/derelict.html"><img src="demo/public/thumbs/derelict.png" alt="Derelict screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/derelict.html">Derelict</a></b> — sci-fi horror FPS on a derelict ship: motion tracker, flamer, puzzles, and every kill paints blood onto deck and walls with runtime tile edits.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/somna.html"><img src="demo/public/thumbs/somna.png" alt="Somnambula screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/somna.html">Somnambula</a></b> — five minute surreal dream platformer in seven rooms, each bending one rule at runtime: shy floors, blinking eyes that swap platforms, a rolling camera, endless stairs.</td>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/flutter.html"><img src="demo/public/thumbs/flutter.png" alt="Wisp Flutter screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/flutter.html">Wisp Flutter</a></b> — one button flyer through carved pillars written ahead as level geometry on a looping strip.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/leap.html"><img src="demo/public/thumbs/leap.png" alt="Wisp Leap screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/leap.html">Wisp Leap</a></b> — one button rooftop runner: roofs are generated floor heights, facades stop you with the plugin's physics, collapsing buildings sink at runtime.</td>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/tactics.html"><img src="demo/public/thumbs/tactics.png" alt="Wisp Tactics screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/tactics.html">Wisp Tactics</a></b> — turn based tactics on an isometric battlefield: cliffs from floor heights, ramps, high ground bonuses, charge time turn order, enemy AI, 90° camera orbit.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/kana.html"><img src="demo/public/thumbs/kana.png" alt="Dungeons &amp; Kanas screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/kana.html">Dungeons &amp; Kanas</a></b> — portrait, one finger kana learning crawler: generated mazes, yokai that show a kana, tap its romaji to strike, spaced repetition.</td>
+<td width="50%" valign="top"><a href="https://delacannon.github.io/phaser-diorama/editor.html"><img src="demo/public/thumbs/editor.png" alt="Level editor screenshot" width="100%"></a><br><b><a href="https://delacannon.github.io/phaser-diorama/editor.html">Level editor</a></b> — not a game: paint levels on a 2D grid and see them live in 3D — heights, stairs, ramps, diagonal walls, lights, up to 8 stacked storeys — walk them, export `LevelData`.</td>
 </tr>
 </table>
 
@@ -141,7 +157,7 @@ new Phaser.Game({
 });
 ```
 
-Continue with the **[guide](https://delacannon.github.io/phaser-diorama/docs.html)** — 17 chapters from the first scene to troubleshooting — and the [API reference](https://delacannon.github.io/phaser-diorama/docs.html#/api), generated from the sources. Both are also in this repository as Markdown: [guide](demo/public/docs/guide/README.md), [API](demo/public/docs/api/README.md).
+Continue with the **[guide](https://delacannon.github.io/phaser-diorama/docs.html)** — 18 chapters from the first scene to troubleshooting — and the [API reference](https://delacannon.github.io/phaser-diorama/docs.html#/api), generated from the sources. Both are also in this repository as Markdown: [guide](demo/public/docs/guide/README.md), [API](demo/public/docs/api/README.md).
 
 ## Features
 
@@ -164,7 +180,7 @@ Continue with the **[guide](https://delacannon.github.io/phaser-diorama/docs.htm
 | Path                                   | What                                                                                                                                                  |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`packages/diorama`](packages/diorama) | The plugin, published to npm as [`phaser-diorama`](https://www.npmjs.com/package/phaser-diorama). Fully documented sources, unit tests.               |
-| [`demo`](demo)                         | The demo site: start page, 16 example games, documentation. Deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). |
+| [`demo`](demo)                         | The demo site: start page, 23 example games, level editor, documentation. Deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). |
 | [`demo/public/docs`](demo/public/docs) | The guide and the API reference as Markdown.                                                                                                          |
 
 ```sh

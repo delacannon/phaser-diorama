@@ -202,7 +202,15 @@ const MOUNTS: Record<string, Mount> = {
 	jrpg: { x: 11 * T, y: 20 * T, z: 58, face: 'N' },           // The tavern wall
 	cards: { x: 14 * T, y: 15.6 * T, z: 22 + 34, face: 'S', tilt: 0.3 }, // Leaning on the card table
 	defense: { x: T, y: 17.5 * T, z: 58, face: 'E' },           // Seen through the gate as it opens
-	puzzle: { x: 4.5 * T, y: 20 * T, z: 58, face: 'N' }         // Among the crates
+	puzzle: { x: 4.5 * T, y: 20 * T, z: 58, face: 'N' },        // Among the crates
+	lancer: { x: 8.5 * T, y: 6 * T, z: 60, face: 'N' },         // Sky gallery, across from the shmup
+	somna: { x: 11.5 * T, y: 6 * T, z: 60, face: 'N' },         // Sky gallery: a dream below the open sky
+	leap: { x: 20 * T, y: 2 * T, z: 48 + 58, face: 'W' },       // Terrace, the rooftop of the museum
+	flutter: { x: 21 * T, y: 2.5 * T, z: 58, face: 'E' },       // Foot of the hills, below the sky
+	derelict: { x: 4.5 * T, y: 14 * T, z: 58, face: 'N' },      // The steel octagon
+	kana: { x: 3.5 * T, y: 15 * T, z: 58, face: 'S' },          // The vault
+	tactics: { x: 25.5 * T, y: 20 * T, z: 58, face: 'N' },      // Ramp room, below the boost ramp
+	editor: { x: 15.5 * T, y: 14 * T, z: 58, face: 'N' }        // Hall, the last stop of the tour
 };
 
 /** The sign in the entrance hall. */
