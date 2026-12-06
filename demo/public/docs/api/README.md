@@ -1,6 +1,6 @@
 # API reference
 
-phaser-diorama 1.0.0. Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
+phaser-diorama 1.1.0. Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 
 - [plugin](./plugin.md) - The DioramaPlugin scene plugin (the main entry point) and its config type: `DioramaPlugin`, `DioramaConfig`, `PhaserAnimationData`, `VERSION`
 - [world](./world.md) - The World, its tile/wall/light/collision/height maps, tiles, meshes and sector culling: `CollisionMap`, `CulledSectors`, `HeightGeometry`, `HeightMap`, `LightMap`, `Map`, `StackedCollisionMap`, `StackedHeightMap`, `StoreyStack`, `Tile`, `TileMap`, `TileMesh`, `WallMap`, `World`, `DiagonalCorner`, `GeometryMap`, `HeightMapOptions`, `LevelData`, `LevelEntity`, `LevelLayer`, `LevelStorey`, `MeshGroup`, `PointLight`, `Portal`, `Sector`, `SectorEntity`, `Storey`, `TraceResult`, `MapData`, `MapOrientation`, `TileAnims`, `DIAGONAL`, `MAX_STOREYS`, `STAIRS`
