@@ -53,7 +53,7 @@ scenes of a game. The Phaser game has to use the WebGL renderer.
 ### DioramaPlugin.VERSION
 
 ```ts
-static readonly VERSION = "1.0.0"
+static readonly VERSION = "1.1.0"
 ```
 
 Version of the phaser-diorama package, as a semver string.
@@ -793,7 +793,7 @@ True if the animation plays once and stops on its last frame (`repeat` is not -1
 *constant* - `src/const.ts`
 
 ```ts
-const VERSION = "1.0.0"
+const VERSION = "1.1.0"
 ```
 
 Version of the phaser-diorama package, as a semver string. It is kept in sync with

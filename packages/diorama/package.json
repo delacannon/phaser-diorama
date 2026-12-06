@@ -1,6 +1,6 @@
 {
   "name": "phaser-diorama",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Phaser 4 plugin: tile based 2D game worlds in real 3D. 2D game logic, 3D view - FPS, dungeon crawlers, racers, platformers, RPGs. A TypeScript port of TwoPointFive for Impact, with heights, ramps, diagonal walls and dynamic lights.",
   "author": "Àlvar Amat (https://github.com/delacannon)",
   "homepage": "https://delacannon.github.io/phaser-diorama/",

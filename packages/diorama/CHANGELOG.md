@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
+- Phaser-style entity API:
+  - `Entity` and `World` are event emitters (`on`, `once`, `off`, `emit`; eventemitter3, the base of `Phaser.Events.EventEmitter`). `EntityEvents`: `spawn`, `kill`, `damage`, `check`, `collide`, `land`, `animationcomplete`. `WorldEvents`: `spawn`, `kill`, `check`, `collide`.
+  - Chainable Arcade-style setters: `setPosition`, `setVelocity`/`X`/`Y`/`Z`, `setAcceleration`/`X`/`Y`/`Z`, `setMaxVelocity`, `setFriction`/`setDrag`, `setBounce`, `setGravityFactor`, `setAlpha`, `setFlipX`.
+  - `entity.play(key, ignoreIfPlaying)`: animations from `anims` or Phaser's Animation Manager.
+  - `entity.tween(config)`: Phaser tween on `pos` with the sprite kept in sync; stopped on `kill()`.
+  - The plugin removes the world's listeners on scene shutdown.
+- Note: the new `Entity` members can clash with members of the same name in your subclasses (e.g. `play`, `once`, `setVelocity`, `tween`); rename those.
 - Storeys: `LevelData.storeys` stacks up to 8 (`MAX_STOREYS`) complete layer sets for rooms above rooms. Entities move between storeys over stairs and ramps and fall through holes (`StoreyStack`, `StackedHeightMap`, `StackedCollisionMap`); `world.storeys`, `world.storeyStack`, `world.storeyAt()`; optional height argument for `getFloorHeight()` / `getCeilingHeight()`.
 - `HeightGeometry` takes optional `slab` and `wallTop` callbacks (used by storeys).
 - Demo: visual level editor (`editor.html`) with default and imported tiles, heights, stairs, ramps, diagonal walls and storeys.
