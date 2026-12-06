@@ -1,3 +1,5 @@
+import { EventEmitter } from 'eventemitter3';
+import type * as Phaser from 'phaser';
 import { Animation } from '../animations/Animation.js';
 import type { AnimationSheet } from '../animations/AnimationSheet.js';
 import { limit } from '../math/Utils.js';
@@ -7,6 +9,7 @@ import type { TraceResult } from '../world/CollisionMap.js';
 import type { SectorEntity } from '../world/CulledSectors.js';
 import { Tile } from '../world/Tile.js';
 import type { World } from '../world/World.js';
+import { EntityEvents } from './events.js';
 
 /**
  * Settings passed to `world.spawnEntity()` or stored with an entity in level data.
@@ -66,9 +69,13 @@ let nextEntityId = 1;
  * }
  * ```
  *
+ * Entities are event emitters with the same API as Phaser's (`on`, `once`, `off`,
+ * `emit`), see `EntityEvents` for what they emit. The `set...()` methods are chainable
+ * shorthands for the physics properties, in the style of Arcade Physics bodies.
+ *
  * @since 1.0.0
  */
-export class Entity implements SectorEntity {
+export class Entity extends EventEmitter implements SectorEntity {
 	/**
 	 * The groups an entity can belong to (`type`) and check against (`checkAgainst`).
 	 * The values are bit flags: `BOTH` is `A | B`. Which group means what (e.g. A =
@@ -395,12 +402,31 @@ export class Entity implements SectorEntity {
 	 * @internal
 	 */
 	__checkedBy = 0;
+	/**
+	 * False until the first `update()` has run, so the entity settling on the floor
+	 * when it appears is not reported as a landing.
+	 *
+	 * @default false
+	 * @since 1.1.0
+	 * @internal
+	 */
+	__landReady = false;
+	/**
+	 * True once `tween()` was used, so `kill()` knows it has tweens to stop.
+	 *
+	 * @default false
+	 * @since 1.1.0
+	 * @internal
+	 */
+	__tweened = false;
 
 	/**
 	 * @param world - The World this entity lives in. Do not construct entities yourself;
 	 * use `world.spawnEntity()`, which also calls `init()`.
 	 */
-	constructor(public world: World) {}
+	constructor(public world: World) {
+		super();
+	}
 
 	/**
 	 * Called once after construction. Override to set up animations etc. and call
@@ -472,6 +498,8 @@ export class Entity implements SectorEntity {
 		this.vel.x = this.vel.y = this.vel.z = 0;
 		this.accel.x = this.accel.y = this.accel.z = 0;
 		this._killed = false;
+		this.__landReady = false;
+		this.standing = false;
 		this.__tilePosX = this.__tilePosY = -1;
 		if (settings) {
 			this.settings = settings;
@@ -578,15 +606,328 @@ export class Entity implements SectorEntity {
 	}
 
 	/**
+	 * Plays an animation, like `Sprite.play()`: switches `currentAnim` to it and starts
+	 * it from its first frame. `key` is looked up in `anims` first; if there is no such
+	 * animation, it is taken from Phaser's Animation Manager with `addAnimFromPhaser()`
+	 * and stored in `anims` under the same key.
+	 *
+	 * ```ts
+	 * this.play(this.standing ? 'walk' : 'jump', true);
+	 * ```
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param key - Key of the animation in `anims`, or of a Phaser animation.
+	 * @param ignoreIfPlaying - If true and the animation is already the current one, it
+	 * keeps playing instead of restarting. Default false.
+	 *
+	 * @returns This entity.
+	 *
+	 * @throws If there is neither an animation in `anims` nor a Phaser animation with
+	 * that key (see `addAnimFromPhaser()` for more cases).
+	 */
+	play(key: string, ignoreIfPlaying = false): this {
+		const anim = this.anims[key] ?? this.addAnimFromPhaser(key);
+		if (ignoreIfPlaying && this.currentAnim === anim) { return this; }
+		this.currentAnim = anim.rewind();
+		this.updateQuad();
+		return this;
+	}
+
+	/**
+	 * Tweens the position of the entity with Phaser's TweenManager: the tween targets
+	 * `pos`, so the properties to tween are `x`, `y` and `z`. The sprite follows on every
+	 * step. Tweens started here are stopped when the entity is killed.
+	 *
+	 * The physics keep running during the tween: give an entity that is tweened on `z`
+	 * a `gravityFactor` of 0, and keep in mind that tweening `x`/`y` moves it through
+	 * walls.
+	 *
+	 * ```ts
+	 * door.tween({ z: 64, duration: 800, ease: 'Sine.easeInOut', yoyo: true });
+	 * ```
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param config - A Phaser tween config without `targets`. Its own `onUpdate` is
+	 * still called.
+	 *
+	 * @returns The Phaser tween.
+	 */
+	tween(config: Omit<Phaser.Types.Tweens.TweenBuilderConfig, 'targets'>): Phaser.Tweens.Tween {
+		const onUpdate = config.onUpdate;
+		this.__tweened = true;
+		return this.world.system.scene.tweens.add({
+			...config,
+			targets: this.pos,
+			onUpdate: (...args: Parameters<Phaser.Types.Tweens.TweenOnUpdateCallback>) => {
+				this.updateQuad();
+				onUpdate?.apply(config.callbackScope ?? args[0], args);
+			}
+		});
+	}
+
+	/**
+	 * Sets the position. Unlike changing `pos` directly, this also moves the sprite
+	 * right away.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x of the collision box, in pixels.
+	 * @param y - Map y of the collision box, in pixels.
+	 * @param z - Optional. Height, in world units. Default: unchanged.
+	 *
+	 * @returns This entity.
+	 */
+	setPosition(x: number, y: number, z = this.pos.z): this {
+		this.pos.x = x;
+		this.pos.y = y;
+		this.pos.z = z;
+		this.updateQuad();
+		return this;
+	}
+
+	/**
+	 * Sets `vel`. As with Arcade Physics, `y` defaults to `x`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x speed, in pixels per second.
+	 * @param y - Optional. Map y speed, in pixels per second. Default: `x`.
+	 * @param z - Optional. Vertical speed, in world units per 1/60 second. Default: unchanged.
+	 *
+	 * @returns This entity.
+	 */
+	setVelocity(x: number, y = x, z = this.vel.z): this {
+		this.vel.x = x;
+		this.vel.y = y;
+		this.vel.z = z;
+		return this;
+	}
+
+	/**
+	 * Sets `vel.x`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x speed, in pixels per second.
+	 *
+	 * @returns This entity.
+	 */
+	setVelocityX(x: number): this {
+		this.vel.x = x;
+		return this;
+	}
+
+	/**
+	 * Sets `vel.y`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param y - Map y speed, in pixels per second.
+	 *
+	 * @returns This entity.
+	 */
+	setVelocityY(y: number): this {
+		this.vel.y = y;
+		return this;
+	}
+
+	/**
+	 * Sets `vel.z`: positive is up, e.g. a jump.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param z - Vertical speed, in world units per 1/60 second.
+	 *
+	 * @returns This entity.
+	 */
+	setVelocityZ(z: number): this {
+		this.vel.z = z;
+		return this;
+	}
+
+	/**
+	 * Sets `accel`. As with Arcade Physics, `y` defaults to `x`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x acceleration, per second.
+	 * @param y - Optional. Map y acceleration, per second. Default: `x`.
+	 * @param z - Optional. Vertical acceleration, per second. Default: unchanged.
+	 *
+	 * @returns This entity.
+	 */
+	setAcceleration(x: number, y = x, z = this.accel.z): this {
+		this.accel.x = x;
+		this.accel.y = y;
+		this.accel.z = z;
+		return this;
+	}
+
+	/**
+	 * Sets `accel.x`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x acceleration, per second.
+	 *
+	 * @returns This entity.
+	 */
+	setAccelerationX(x: number): this {
+		this.accel.x = x;
+		return this;
+	}
+
+	/**
+	 * Sets `accel.y`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param y - Map y acceleration, per second.
+	 *
+	 * @returns This entity.
+	 */
+	setAccelerationY(y: number): this {
+		this.accel.y = y;
+		return this;
+	}
+
+	/**
+	 * Sets `accel.z`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param z - Vertical acceleration, per second.
+	 *
+	 * @returns This entity.
+	 */
+	setAccelerationZ(z: number): this {
+		this.accel.z = z;
+		return this;
+	}
+
+	/**
+	 * Sets `maxVel`. As with Arcade Physics, `y` defaults to `x`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Top map x speed, in pixels per second.
+	 * @param y - Optional. Top map y speed, in pixels per second. Default: `x`.
+	 * @param z - Optional. Top vertical speed, in world units per 1/60 second. Default: unchanged.
+	 *
+	 * @returns This entity.
+	 */
+	setMaxVelocity(x: number, y = x, z = this.maxVel.z): this {
+		this.maxVel.x = x;
+		this.maxVel.y = y;
+		this.maxVel.z = z;
+		return this;
+	}
+
+	/**
+	 * Sets `friction`, the deceleration while not accelerating. As with Arcade Physics,
+	 * `y` defaults to `x`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x deceleration, in pixels per second squared.
+	 * @param y - Optional. Map y deceleration. Default: `x`.
+	 *
+	 * @returns This entity.
+	 */
+	setFriction(x: number, y = x): this {
+		this.friction.x = x;
+		this.friction.y = y;
+		return this;
+	}
+
+	/**
+	 * The Arcade Physics name of `setFriction()`: Arcade's linear drag is what
+	 * `friction` is here.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Map x deceleration, in pixels per second squared.
+	 * @param y - Optional. Map y deceleration. Default: `x`.
+	 *
+	 * @returns This entity.
+	 */
+	setDrag(x: number, y = x): this {
+		return this.setFriction(x, y);
+	}
+
+	/**
+	 * Sets `bounciness`, for all axes.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param value - 0 = stops on impact, 1 = bounces back at full speed.
+	 *
+	 * @returns This entity.
+	 */
+	setBounce(value: number): this {
+		this.bounciness = value;
+		return this;
+	}
+
+	/**
+	 * Sets `gravityFactor`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param factor - Factor for `world.gravity`: 0 = floats, negative = rises.
+	 *
+	 * @returns This entity.
+	 */
+	setGravityFactor(factor: number): this {
+		this.gravityFactor = factor;
+		return this;
+	}
+
+	/**
+	 * Sets the opacity of the sprite. Does nothing for an entity without `tile`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param alpha - 0 = invisible, 1 = opaque.
+	 *
+	 * @returns This entity.
+	 */
+	setAlpha(alpha: number): this {
+		this.tile?.quad.setAlpha(alpha);
+		return this;
+	}
+
+	/**
+	 * Sets `flipX`; the sprite is mirrored on its next `updateQuad()`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param flip - True to mirror the sprite horizontally.
+	 *
+	 * @returns This entity.
+	 */
+	setFlipX(flip: boolean): this {
+		this.flipX = flip;
+		return this;
+	}
+
+	/**
 	 * Removes the entity from the game. It stops being drawn, updated and checked
 	 * immediately and is taken out of the world's entity list at the end of the current
 	 * update. If pooling is enabled for its class the instance is then kept for reuse.
+	 * Tweens started with `tween()` are stopped.
 	 *
 	 * @since 1.0.0
 	 */
 	kill(): void {
 		this.world.removeEntity(this);
 		this.remove();
+		if (this.__tweened) {
+			this.__tweened = false;
+			this.world.system.scene?.tweens.killTweensOf(this.pos);
+		}
 	}
 
 	/**
@@ -601,16 +942,17 @@ export class Entity implements SectorEntity {
 	}
 
 	/**
-	 * Subtracts an amount from `health` and kills the entity if no health is left.
-	 * Override it to react to damage.
+	 * Subtracts an amount from `health`, emits `EntityEvents.DAMAGE` and kills the
+	 * entity if no health is left. Override it to react to damage.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param amount - The damage, in health points.
-	 * @param _from - Optional. The entity that caused the damage; not used here.
+	 * @param _from - Optional. The entity that caused the damage; passed on to listeners.
 	 */
 	receiveDamage(amount: number, _from?: Entity): void {
 		this.health -= amount;
+		this.emit(EntityEvents.DAMAGE, amount, _from);
 		if (this.health <= 0) {
 			this.kill();
 		}
@@ -800,6 +1142,7 @@ export class Entity implements SectorEntity {
 	 * (`handleMovementTrace()`), moves it vertically and keeps it on the floor (the
 	 * floor height of the height map, or 0 without one) and below the ceiling, sets
 	 * `standing`, advances the `currentAnim` and syncs the sprite (`updateQuad()`).
+	 * Emits `EntityEvents.LAND` and `EntityEvents.ANIMATION_COMPLETE`.
 	 * Override it for game logic and call `super.update()`.
 	 *
 	 * @since 1.0.0
@@ -830,6 +1173,8 @@ export class Entity implements SectorEntity {
 		// vel.z per frame; scaled by tick * 60 this is frame rate independent
 		// while keeping the same units.
 		this.pos.z += vel.z * tick * 60;
+		/** Vertical speed before the floor stops the entity, for `EntityEvents.LAND`. */
+		const impact = vel.z;
 
 		// The floor below us; 0 without a height map. Walking up stairs or
 		// low steps simply lifts the entity.
@@ -874,7 +1219,20 @@ export class Entity implements SectorEntity {
 			}
 		}
 
-		this.currentAnim?.update();
+		if (this.standing && !wasStanding && this.__landReady) {
+			this.emit(EntityEvents.LAND, impact);
+		}
+		this.__landReady = true;
+
+		const anim = this.currentAnim;
+		if (anim) {
+			const done = anim.loopCount > 0;
+			anim.update();
+			if (anim.stop && !done && anim.loopCount > 0 && this.listenerCount(EntityEvents.ANIMATION_COMPLETE)) {
+				const name = Object.keys(this.anims).find(k => this.anims[k] === anim) ?? '';
+				this.emit(EntityEvents.ANIMATION_COMPLETE, name, anim);
+			}
+		}
 		this.updateQuad();
 	}
 

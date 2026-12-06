@@ -191,7 +191,7 @@ export class SlopesScene extends DioramaScene implements SlopesGame {
 			else if (ch === 's') {
 				world.spawnEntity(Prop, x, 0, {
 					animSheet: sheet('spring', 32, 16), size: { x: 28, y: 12 }, height: 10, z0: top,
-					frames: [1, 1, 0], frameTime: 0.08, once: true,
+					frames: [1, 1, 0], frameTime: 0.08, playOnce: true,
 					touch: (prop: Prop, hero: Hero) => {
 						if (hero.vel.z > 0) { return; }
 						hero.bounce(7.4);

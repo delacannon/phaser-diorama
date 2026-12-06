@@ -212,6 +212,10 @@ importers:
         version: 18.4.0
 
   packages/diorama:
+    dependencies:
+      eventemitter3:
+        specifier: ^5.0.4
+        version: 5.0.4
     devDependencies:
       phaser:
         specifier: ^4.2.1

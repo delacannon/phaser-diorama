@@ -382,7 +382,7 @@ export class Prop extends Entity {
 	frames: number[] = [0];
 	frameTime = 0.12;
 	/** True to play the animation once and stop on its last frame (rewind it to replay). */
-	once = false;
+	playOnce = false;
 	/** How far the entity bobs up and down around `z0`, in world units. */
 	bob = 0;
 	/** Called while the hero touches the entity. */
@@ -402,7 +402,7 @@ export class Prop extends Entity {
 		this.pos.x -= this.size.x / 2;
 		this.pos.y -= this.size.y / 2;
 		this.pos.z = this.z0;
-		this.addAnim('idle', this.frameTime, this.frames, this.once);
+		this.addAnim('idle', this.frameTime, this.frames, this.playOnce);
 	}
 
 	/**

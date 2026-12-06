@@ -153,7 +153,7 @@ function* stormSeeds(b: Boss): Script {
 		// its own way to the player
 		ring(b.fx, b.fy, 10, 130, SHAPE.ORB, COLOR.BLUE, b.rnd() * 6, {
 			accel: -130, cap: 0, after: 1.5,
-			then: orb => orb.setVelocity(aim(orb.fx, orb.fy), 105 * game.speedScale)
+			then: orb => orb.setCourse(aim(orb.fx, orb.fy), 105 * game.speedScale)
 		});
 		yield 2.2;
 	}

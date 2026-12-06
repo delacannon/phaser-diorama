@@ -33,7 +33,7 @@ export class Dart extends Foe {
 		this.hw = 8; this.hh = 5; this.hp = 1; this.score = 100;
 		this.z0 = this.z;
 		this.shot = 0.8 + Math.random() * 2.5;
-		this.play([0, 1, 2, 3], 0.08);
+		this.playSeq([0, 1, 2, 3], 0.08);
 		if (this.mode === 'chase') { this.flipX = true; }
 		if (!this.vx) { this.vx = this.mode === 'line' ? -150 : this.mode === 'chase' ? 160 : -90; }
 	}
@@ -71,7 +71,7 @@ export class Carrier extends Foe {
 		this.drop = S.nextDrop();
 		this.z0 = this.z;
 		this.vx = -60;
-		this.play([0, 1], 0.2);
+		this.playSeq([0, 1], 0.2);
 	}
 	override step(dt: number): void {
 		this.x += this.vx * dt;
@@ -94,7 +94,7 @@ export class Turret extends Foe {
 		super.spawned();
 		this.hw = 9; this.hh = 6; this.hp = 4; this.score = 200;
 		this.cd = 0.6 + Math.random() * this.rate;
-		this.play([0]);
+		this.playSeq([0]);
 		this.rot = this.ceil ? Math.PI : 0;
 		this.flipX = false;
 	}
@@ -110,7 +110,7 @@ export class Turret extends Foe {
 			// Frame 0 points left (PI), frame 4 up-right (PI/4)
 			const f = clamp(Math.round(((Math.PI - Math.max(a, Math.PI / 4)) / (Math.PI * 0.75)) * 4), 0, 4);
 			this.flipX = this.ceil;
-			if (this.currentAnim?.tile !== f) { this.play([f]); }
+			if (this.currentAnim?.tile !== f) { this.playSeq([f]); }
 		}
 		this.cd -= dt;
 		if (this.cd <= 0 && canFire(this, 30)) {
@@ -136,17 +136,17 @@ export class Hatch extends Foe {
 		this.cd = 0.5;
 		this.released = 0;
 		this.rot = this.ceil ? Math.PI : 0;
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(dt: number): void {
 		this.stickTo(this.ceil, 4);
 		this.cd -= dt;
 		if (this.onScreen() && this.cd <= 0 && this.released < 6) {
-			this.play([1, 2], 0.08, true);
+			this.playSeq([1, 2], 0.08, true);
 			this.cd = 0.45;
 			this.released++;
 			spawn(Dart, this.x, this.z + (this.ceil ? -6 : 6), { mode: 'hop', vx: -20, vz: this.ceil ? -60 : 60 });
-			if (this.released % 3 === 0) { this.cd = 2.2; this.play([0]); }
+			if (this.released % 3 === 0) { this.cd = 2.2; this.playSeq([0]); }
 		}
 	}
 }
@@ -159,7 +159,7 @@ export class Spinner extends Foe {
 		this.hw = this.hh = 7; this.hp = 3; this.score = 150; this.sparkColor = 4;
 		if (!this.vx) { this.vx = -70; }
 		if (!this.vz) { this.vz = 70; }
-		this.play([0, 1, 2, 3], 0.04);
+		this.playSeq([0, 1, 2, 3], 0.04);
 	}
 	override step(dt: number): void {
 		super.step(dt);
@@ -180,7 +180,7 @@ export class Gunship extends Foe {
 		this.drop = S.nextDrop();
 		this.cd = 1.2;
 		this.volley = 0;
-		this.play([0, 1], 0.06);
+		this.playSeq([0, 1], 0.06);
 	}
 	override step(dt: number): void {
 		const lx = this.x - S.camX;
@@ -220,7 +220,7 @@ export class Spore extends Foe {
 		this.hw = this.hh = 5.5; this.hp = 2; this.score = 150;
 		this.z0 = this.z;
 		if (!this.vx) { this.vx = -40; }
-		this.play([0, 1, 2, 3], 0.12);
+		this.playSeq([0, 1, 2, 3], 0.12);
 	}
 	override step(dt: number): void {
 		this.x += this.vx * dt;
@@ -248,7 +248,7 @@ export class Segment extends Foe {
 		const [w] = { polypSeg: [10], leechSeg: [14], flareSeg: [12], tentSeg: [14], wyrmSeg: [26] }[this.sheetKey];
 		this.hw = this.hh = w * 0.3;
 		this.score = 0;
-		this.play(this.sheetKey === 'polypSeg' || this.sheetKey === 'tentSeg' ? [0] : [0, 1], 0.12);
+		this.playSeq(this.sheetKey === 'polypSeg' || this.sheetKey === 'tentSeg' ? [0] : [0, 1], 0.12);
 	}
 	override step(): void {}
 	/** Bursts without score. */
@@ -277,7 +277,7 @@ export class Polyp extends Foe {
 		this.baseZ = this.ceil ? S.ceilAt(this.x) : S.floorAt(this.x);
 		for (let i = 0; i < this.length; i++) { this.segs.push(spawn(Segment, this.x, this.baseZ, { sheetKey: 'polypSeg' })); }
 		this.cd = 1 + Math.random() * 2;
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(dt: number): void {
 		const dir = this.ceil ? -1 : 1;
@@ -294,10 +294,10 @@ export class Polyp extends Foe {
 		this.z = pz + dir * 7;
 		this.headX = px + Math.cos(a) * 6;
 		this.cd -= dt;
-		if (this.cd < 0.4 && this.currentAnim?.tile !== 1) { this.play([1]); }
+		if (this.cd < 0.4 && this.currentAnim?.tile !== 1) { this.playSeq([1]); }
 		if (this.cd <= 0) {
 			this.cd = 2.6 - S.rankLevel * 0.3;
-			this.play([0]);
+			this.playSeq([0]);
 			if (canFire(this, 30)) { this.aim(80, 4); }
 		}
 	}
@@ -333,7 +333,7 @@ export class Leech extends Foe {
 		this.z0 = this.z;
 		if (!this.vx) { this.vx = -60; }
 		for (let i = 0; i < this.length; i++) { this.segs.push(spawn(Segment, this.x, this.z, { sheetKey: this.segKey })); }
-		this.play([0, 1], 0.2);
+		this.playSeq([0, 1], 0.2);
 	}
 	override step(dt: number): void {
 		this.move(dt);
@@ -371,7 +371,7 @@ export class Eye extends Foe {
 		super.spawned();
 		this.hw = this.hh = 10; this.hp = 10; this.score = 600; this.boomSize = 1;
 		this.cycle = Math.random() * 2;
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(dt: number): void {
 		this.stickTo(this.ceil, 9);
@@ -379,7 +379,7 @@ export class Eye extends Foe {
 		const t = this.cycle % 4;
 		const frame = t < 2 ? 0 : t < 2.2 ? 1 : t < 3.6 ? (t < 2.8 ? 2 : 3) : 1;
 		this.armored = frame === 0;
-		if (this.currentAnim?.tile !== frame) { this.play([frame]); }
+		if (this.currentAnim?.tile !== frame) { this.playSeq([frame]); }
 		if (t >= 2.6 && t - dt < 2.6 && canFire(this, 20)) {
 			for (let i = -1; i <= 1; i++) { this.aim(85, 5, i * 0.22); }
 		}
@@ -404,7 +404,7 @@ export class Flare extends Leech {
 		this.margin = 120;
 		this.fired = false;
 		if (!this.vz) { this.vz = 175; }
-		this.play([0, 1], 0.08);
+		this.playSeq([0, 1], 0.08);
 	}
 	protected override move(dt: number): void {
 		this.vz -= 120 * dt;
@@ -428,7 +428,7 @@ export class Phoenix extends Foe {
 		this.hw = 10; this.hh = 6; this.hp = 3; this.score = 250;
 		this.target = S.ship ? S.ship.z : 80;
 		this.vx = -160;
-		this.play([0, 1, 2, 3], 0.07);
+		this.playSeq([0, 1, 2, 3], 0.07);
 	}
 	override step(dt: number): void {
 		if (this.age < 1) { this.vz += (this.target - this.z) * dt * 6 - this.vz * dt * 3; }
@@ -444,7 +444,7 @@ export class Magmite extends Foe {
 	override spawned(): void {
 		super.spawned();
 		this.hw = this.hh = 6; this.hp = 2; this.score = 100;
-		this.play([0, 1], 0.1);
+		this.playSeq([0, 1], 0.1);
 	}
 	override step(dt: number): void {
 		this.vz -= 110 * dt;
@@ -472,14 +472,14 @@ export class Volcano extends Foe {
 		this.hw = 14; this.hh = 7; this.hp = 22; this.score = 1500; this.boomSize = 2;
 		this.drop = Math.random() < 0.5 ? S.nextDrop() : -1;
 		this.cd = 0.8;
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(dt: number): void {
 		this.stickTo(false, 7);
 		this.cd -= dt;
 		if (this.cd <= 0 && this.onScreen(20) && S.playing) {
 			this.cd = 2.2 - S.rankLevel * 0.25;
-			this.play([1, 0], 0.15, true);
+			this.playSeq([1, 0], 0.15, true);
 			for (let i = 0; i < 2 + S.rankLevel; i++) {
 				spawn(Magmite, this.x, this.z + 8, { vx: -60 + Math.random() * 90, vz: 120 + Math.random() * 50 });
 			}
@@ -501,7 +501,7 @@ export class Shard extends Foe {
 		this.hw = this.hh = 7; this.hp = 4; this.score = 200;
 		this.z0 = this.z;
 		if (!this.vx) { this.vx = -80; }
-		this.play([0, 1, 2, 3], 0.07);
+		this.playSeq([0, 1, 2, 3], 0.07);
 	}
 	override step(dt: number): void {
 		this.x += this.vx * dt;
@@ -524,13 +524,13 @@ export class Prism extends Foe {
 		this.hw = 6; this.hh = 8; this.hp = 6; this.score = 400;
 		this.rot = this.ceil ? Math.PI : 0;
 		this.cd = 1 + Math.random();
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(dt: number): void {
 		this.stickTo(this.ceil, 8);
 		this.cd -= dt;
 		const f = this.cd < 0.5 ? 2 : this.cd < 1 ? 1 : 0;
-		if (this.currentAnim?.tile !== f) { this.play([f]); }
+		if (this.currentAnim?.tile !== f) { this.playSeq([f]); }
 		if (this.cd <= 0) {
 			this.cd = 2.4;
 			if (canFire(this, 30)) { for (let i = -1; i <= 1; i++) { this.aim(150, 3, i * 0.1, this.ceil ? -6 : 6); } S.sfx('zap'); }
@@ -553,7 +553,7 @@ export class Icicle extends Foe {
 		this.stage = 0;
 		this.vz = 0;
 		this.homeX = this.x;
-		this.play([0]);
+		this.playSeq([0]);
 		// Icicles only hang from a ceiling that can be seen; never out of thin air
 		const ceil = S.ceilAt(this.x);
 		if (ceil > TOP - 4) { this.kill(); return; }
@@ -595,7 +595,7 @@ export class Mirror extends Foe {
 		super.spawned();
 		this.hw = this.hh = 8; this.hp = 6; this.score = 350;
 		this.fired = 0;
-		this.play([0, 1, 2, 3], 0.06);
+		this.playSeq([0, 1, 2, 3], 0.06);
 	}
 	override step(dt: number): void {
 		const lx = this.x - S.camX;
@@ -626,7 +626,7 @@ export class Gate extends Foe {
 	override spawned(): void {
 		super.spawned();
 		this.hw = 4.5; this.hh = 6; this.contact = 1; this.hp = 10; this.score = 500;
-		this.play([0, 1], 0.1);
+		this.playSeq([0, 1], 0.1);
 	}
 	override step(): void {
 		this.stickTo(this.top, 8);
@@ -652,7 +652,7 @@ export class Beam extends Foe {
 	override spawned(): void {
 		super.spawned();
 		this.hp = 9999; this.score = 0;
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(): void {
 		if (!this.a || !this.b) { return; }
@@ -706,14 +706,14 @@ export class Block extends Foe {
 		this.hw = 8.2; this.hh = 8.2; this.contact = 1; this.hp = 4; this.score = 30;
 		this.sparkColor = this.ice ? 5 : 0;
 		this.flipX = Math.random() < 0.5;
-		this.play([this.ice]);
+		this.playSeq([this.ice]);
 		S.blocks.push(this);
 	}
 	override hit(dmg: number): boolean {
 		const ok = super.hit(dmg);
 		if (ok && !this._killed && this.hp <= 2) {
-			this.play([this.ice + 1]);
-			for (const f of this.faces) { f.play([this.ice + 1]); }
+			this.playSeq([this.ice + 1]);
+			for (const f of this.faces) { f.playSeq([this.ice + 1]); }
 		}
 		return ok;
 	}
@@ -744,7 +744,7 @@ export class BlockFace extends Actor {
 	side: 'l' | 'r' | 't' | 'b' = 'l';
 	private k = 1;
 	override spawned(): void {
-		this.play([S.stage === 3 ? 2 : 0]);
+		this.playSeq([S.stage === 3 ? 2 : 0]);
 		this.k = this.side === 't' ? 0.85 : this.side === 'b' ? 0.4 : 0.55;
 		const h = 8.2;
 		if (this.side === 'l' || this.side === 'r') { this.x += this.side === 'l' ? -h : h; }
@@ -788,7 +788,7 @@ export class CeilSpikes extends Foe {
 	override spawned(): void {
 		super.spawned();
 		this.hw = 30; this.hh = 3; this.hz = 1; this.contact = 0.85; this.hp = 9999;
-		this.play([S.stage === 3 ? 1 : S.stage === 1 ? 2 : 0]);
+		this.playSeq([S.stage === 3 ? 1 : S.stage === 1 ? 2 : 0]);
 		this.place();
 	}
 	private place(): void {

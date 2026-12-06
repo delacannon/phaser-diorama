@@ -674,6 +674,7 @@ export class DioramaPlugin extends Phaser.Plugins.ScenePlugin {
 		scene.scale.off(Phaser.Scale.Events.ENTER_FULLSCREEN, this.requestMouseLock, this);
 
 		this.world.clearLevel();
+		this.world.removeAllListeners();
 		this.view.destroy();
 		this.shared?.plugins.delete(this);
 		this.drawCallback = null;
