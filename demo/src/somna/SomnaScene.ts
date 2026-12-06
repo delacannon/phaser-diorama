@@ -8,6 +8,7 @@ import { createSfx } from '../sfx';
 import { createSomnaTextures, HERO_FRAMES, STILE } from './assets';
 import { DreamMusic } from './music';
 import { LOOP_AT, LOOP_COLS, LOOP_LINES, type Room, ROOMS, WAKE_LINES } from './rooms';
+import { createDreamFonts, DreamText, PrismText } from './text';
 
 /** World units per height step. */
 const STEP = 16;
@@ -19,6 +20,18 @@ const PLAY_ROW = 3;
 const CAMERA_ROW = 9;
 /** Map y of the center of the play row, in pixels. */
 const PLAY_Y = (PLAY_ROW + 0.5) * TILESIZE;
+/** Speed of the breathing gravity of the light room, in radians per second. */
+const FLOAT_SPEED = 0.9;
+/** How much of the gravity goes away at the lightest moment. */
+const FLOAT_DEPTH = 0.72;
+/** Map rows (fractional) of the three rows of thorns in a pit: back, middle, front. */
+const PIT_THORN_ROWS = [PLAY_ROW - 0.55, PLAY_ROW - 0.05, PLAY_ROW + 0.4];
+/** Sparks the hero bursts into when he wakes up ("dies"). */
+const BURST_SPARKS = 36;
+/** Seconds the sparks fly before the eyes close and the hero is back at the checkpoint. */
+const BURST_TIME = 0.6;
+/** How far things stand behind the hero's plane, in pixels, so their sprites never z-fight. */
+const THING_BEHIND = 4;
 /** Map y of the camera, in pixels. */
 const CAMERA_Y = (CAMERA_ROW + 0.5) * TILESIZE;
 /** Height of the camera's eye above the (smoothed) height of the hero. */
@@ -101,6 +114,8 @@ class Hero extends Entity {
 	facing = 1;
 	/** Runs while the hero can not be hurt, after waking up. */
 	readonly safe = new Timer();
+	/** Set while the hero is burst into sparks: hidden and frozen until `respawn()`. */
+	burst = false;
 	/** Jump buffering and coyote time. */
 	private readonly jumpBuffer = new Timer();
 	private readonly coyote = new Timer();
@@ -132,12 +147,18 @@ class Hero extends Entity {
 		this.pos.x = x - this.size.x / 2;
 		this.pos.z = this.world.getFloorHeight(x, PLAY_Y);
 		this.vel.x = this.vel.z = 0;
+		this.accel.x = 0;
+		this.burst = false;
 		this.safe.set(1.2);
 		this.updateQuad();
 	}
 
 	/** @override */
 	override update(): void {
+		if (this.burst) {
+			this.tile!.quad.setAlpha(0);
+			return;
+		}
 		const k = S.keys, playing = S.state === 'play';
 		const dx = playing ? (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0) : 0;
 		this.accel.x = dx * 1400;
@@ -214,7 +235,9 @@ class Thing extends Entity {
 	override init(x: number, _y: number, settings?: EntitySettings): void {
 		super.init(x, PLAY_Y, settings);
 		this.pos.x -= this.size.x / 2;
-		this.pos.y = (this.row + 0.5) * TILESIZE - this.size.y / 2;
+		// A little behind the hero (north, away from the camera): two billboards in the
+		// same plane z-fight where they overlap. The bodies still overlap for the checks.
+		this.pos.y = (this.row + 0.5) * TILESIZE - this.size.y / 2 - THING_BEHIND;
 		this.pos.z = this.z0;
 		this.addAnim('idle', this.frameTime, this.frames);
 	}
@@ -371,7 +394,7 @@ type Keys = Record<'W' | 'A' | 'D' | 'UP' | 'LEFT' | 'RIGHT' | 'SPACE', Phaser.I
 
 /**
  * @classdesc
- * "Somnambula" - a short surreal dream platformer of seven rooms, in a few minutes.
+ * "Somnambula" - a short surreal dream platformer of eight rooms, in a few minutes.
  *
  * Built like the platformer example (a strip of floor heights seen from the side by a
  * perspective camera), but every room bends one rule of it, each with the plugin's
@@ -381,6 +404,7 @@ type Keys = Record<'W' | 'A' | 'D' | 'UP' | 'LEFT' | 'RIGHT' | 'SPACE', Phaser.I
  *  - two sets of platforms swap whenever the giant eyes blink (`setFloorHeight()` and
  *    `setTile()` at once),
  *  - the camera slowly rolls all the way around (`camera.setRotation()`, roll),
+ *  - gravity breathes: every few seconds the hero weighs almost nothing (`world.gravity`),
  *  - the floor breathes like a tide (a travelling wave of floor heights),
  *  - stairs that never end: the hero and the camera are moved back down without the
  *    view changing, until a wall at the bottom opens,
@@ -417,6 +441,8 @@ export class SomnaScene extends DioramaScene {
 	private solidSet = 'a';
 	/** Roll of the camera, in radians (the room that turns around). */
 	private roll = 0;
+	/** How light the hero is in the light room: 0 heavy (normal) to 1 lightest. */
+	private lightness = 0;
 	/** Endless stairs: how often the hero was moved back down. */
 	private loops = 0;
 	/** What the camera follows: map x and height, both smoothed. */
@@ -426,13 +452,15 @@ export class SomnaScene extends DioramaScene {
 	/** Extra closing of the lids in the blink room, on top of `lids`. */
 	private lidBlink = 0;
 
-	private hud!: Phaser.GameObjects.Text;
-	private banner!: Phaser.GameObjects.Text;
-	private note!: Phaser.GameObjects.Text;
+	private hud!: DreamText;
+	private banner!: DreamText;
+	/** The big shimmering title of the title screen and the end. */
+	private title!: PrismText;
+	private note!: PrismText;
 	private lidGfx!: Phaser.GameObjects.Graphics;
 	private box!: Phaser.GameObjects.Graphics;
-	private boxName!: Phaser.GameObjects.Text;
-	private boxText!: Phaser.GameObjects.Text;
+	private boxName!: DreamText;
+	private boxText!: DreamText;
 
 	constructor() {
 		super('somna');
@@ -470,6 +498,8 @@ export class SomnaScene extends DioramaScene {
 
 		this.keys = this.input.keyboard!.addKeys('W,A,D,UP,LEFT,RIGHT,SPACE') as Keys;
 		this.input.keyboard!.on('keydown-R', () => this.restartKey());
+		// F2: jump straight to the next room (after the last one, back to the first)
+		this.input.keyboard!.on('keydown-F2', () => this.skipRoom());
 		this.input.keyboard!.on('keydown-SPACE', () => this.startKey());
 		this.input.keyboard!.on('keydown-ENTER', () => this.startKey());
 
@@ -483,6 +513,7 @@ export class SomnaScene extends DioramaScene {
 		this.blinkT = 0;
 		this.solidSet = 'a';
 		this.roll = 0;
+		this.lightness = 0;
 		this.loops = 0;
 		this.lidBlink = 0;
 		run.roomShards = run.shards;
@@ -498,30 +529,28 @@ export class SomnaScene extends DioramaScene {
 		else {
 			this.state = 'title';
 			this.lids = 0;
-			this.banner.setText([
-				'S O M N A M B U L A', '', 'a five minute dream', '',
-				'A/D or arrows: walk      Space/W/Up: jump',
-				'Things talk to you when you get close.', 'Not all of them are honest.', '',
-				'press SPACE to fall asleep'
-			]);
+			this.title.setText('SOMNAMBULA');
+			this.banner.setText('press space to fall asleep');
 		}
 	}
 
 	/** Creates the HUD line, the banner, the dialog box and the eyelids. */
 	private createHud(): void {
 		const w = this.scale.width, h = this.scale.height;
-		const style = { fontFamily: 'monospace', fontSize: '16px', color: '#dfe6ff', stroke: '#0a0820', strokeThickness: 4 };
-		this.hud = this.add.text(12, 44, '', style).setDepth(5);
-		this.banner = this.add.text(w / 2, h / 2 - 30, '', { ...style, fontSize: '20px', align: 'center' })
-			.setOrigin(0.5).setDepth(10);
-		this.note = this.add.text(w / 2, 92, '', { ...style, fontSize: '22px', color: '#c8f4ff', align: 'center' })
-			.setOrigin(0.5).setDepth(10).setAlpha(0);
+		// Pixel bitmap fonts at whole-number scales; the big titles shimmer like a prism
+		createDreamFonts(this);
+		this.hud = new DreamText(this, 12, 10, 2).setColor('#dfe6ff').setDepth(5);
+		this.hud.setLeftAlign();
+		this.title = new PrismText(this, w / 2, h / 2 - 70, 5).setOrigin(0.5).setDepth(10);
+		this.banner = new DreamText(this, w / 2, h / 2 + 40, 2).setColor('#dfe6ff').setOrigin(0.5).setDepth(10);
+		this.note = new PrismText(this, w / 2, 92, 2).setOrigin(0.5).setDepth(10).setAlpha(0);
 
 		this.box = this.add.graphics().setDepth(6);
-		this.boxName = this.add.text(w / 2 - 300, h - 122, '', { ...style, fontSize: '15px' }).setDepth(7);
-		this.boxText = this.add.text(w / 2 - 300, h - 98, '', {
-			...style, fontSize: '18px', color: '#ffffff', wordWrap: { width: 600 }
-		}).setDepth(7);
+		this.boxName = new DreamText(this, w / 2 - 296, h - 144, 2).setDepth(7);
+		this.boxName.setLeftAlign();
+		this.boxText = new DreamText(this, w / 2 - 296, h - 114, 2).setColor('#ffffff').setDepth(7);
+		// The max width counts scaled pixels
+		this.boxText.setLeftAlign().setMaxWidth(600);
 
 		this.lidGfx = this.add.graphics().setDepth(8);
 	}
@@ -530,9 +559,18 @@ export class SomnaScene extends DioramaScene {
 	private startKey(): void {
 		if (this.state !== 'title') { return; }
 		run.started = true;
+		this.title.setText('');
 		this.banner.setText('');
 		this.state = 'play';
 		this.showNote(this.room.title, 3);
+	}
+
+	/** F2: the next room, from any screen; the shards of the room left behind are dropped. */
+	private skipRoom(): void {
+		run.shards = run.roomShards;
+		run.room = (run.room + 1) % ROOMS.length;
+		run.started = true;
+		this.scene.restart();
 	}
 
 	/** R: play the room again, or the whole dream once it is over. */
@@ -554,6 +592,7 @@ export class SomnaScene extends DioramaScene {
 	private loadRoom(): void {
 		const world = this.diorama.world, room = this.room, look = room.look;
 		if (room.h.length !== room.o.length) { throw new Error(`Room "${room.title}": h and o differ in length`); }
+		if (room.roof && room.roof.length !== room.o.length) { throw new Error(`Room "${room.title}": roof and o differ in length`); }
 		this.ground = [...room.h].map(c => parseInt(c, 36));
 		this.objects = room.o;
 		this.width = this.ground.length;
@@ -574,10 +613,16 @@ export class SomnaScene extends DioramaScene {
 			);
 			if (O[x] === '/') { stairs.push([x, PLAY_ROW, STAIRS.EAST]); }
 		});
+		// No ceiling, except the thorny one of a room with a `roof`
+		const ceilingHeights: Rect[] = [[0, 0, W - 1, ROWS - 1, 70]];
+		const roof = room.ceiling && room.roof ? [...room.roof].flatMap((ch, x) => (ch === '=' ? [x] : [])) : [];
+		// Ceiling heights count from one tile above the base floor
+		for (const x of roof) { ceilingHeights.push([x, PLAY_ROW - 1, x, PLAY_ROW, room.ceiling! - TILESIZE / STEP]); }
 		const { level } = buildLevel({
-			map: rows, floorHeights: heights, stairs, tileset: 'somna-tiles', noCeiling: true,
-			ceilingHeights: [[0, 0, W - 1, ROWS - 1, 70]]
+			map: rows, floorHeights: heights, stairs, tileset: 'somna-tiles', noCeiling: true, ceilingHeights
 		});
+		const ceiling = level.layer.find(l => l.name === 'ceiling')!.data;
+		for (const x of roof) { ceiling[PLAY_ROW - 1][x] = ceiling[PLAY_ROW][x] = look.front; }
 
 		const floor = level.layer.find(l => l.name === 'floor')!.data;
 		floor.forEach((row, y) => row.fill(y < PLAY_ROW ? look.back : y === PLAY_ROW ? look.ground : look.front));
@@ -594,8 +639,25 @@ export class SomnaScene extends DioramaScene {
 			this.talkers.push(t);
 			return t;
 		};
+		const thorns = (x: number, z: number, row = PLAY_ROW) => world.spawnEntity(Thing, x, 0, {
+			animSheet: new AnimationSheet('somna-thorns', 64, 16), size: { x: 50, y: 12 }, height: 10,
+			z0: z, row, touch: () => this.wake()
+		});
+		// The thorns hanging from the ceiling: they wake the hero like the ones below
+		for (const x of roof) {
+			world.spawnEntity(Thing, (x + 0.5) * TILESIZE, 0, {
+				animSheet: new AnimationSheet('somna-thorns-down', 64, 16), size: { x: 60, y: 12 }, height: 16,
+				z0: room.ceiling! * STEP - 16, touch: () => this.wake()
+			});
+		}
 		[...O].forEach((ch, x) => {
 			const cx = (x + 0.5) * TILESIZE, top = G[x] * STEP;
+			// A pit wakes the hero anyway (or is the exit, 'X'): thorns show that it does
+			// (decoration only: falling in wakes him). The pit floor spans the scenery row
+			// behind the play row too: three rows of thorns fill both
+			if (G[x] === 0 && ch !== 'X' && ch !== '^') {
+				for (const row of PIT_THORN_ROWS) { thorns(cx, 0, row); }
+			}
 			switch (ch) {
 			case 'o':
 				world.spawnEntity(Thing, cx, 0, {
@@ -605,10 +667,7 @@ export class SomnaScene extends DioramaScene {
 				});
 				break;
 			case '^':
-				world.spawnEntity(Thing, cx, 0, {
-					animSheet: new AnimationSheet('somna-thorns', 64, 16), size: { x: 50, y: 12 }, height: 10,
-					z0: top, touch: () => this.wake()
-				});
+				thorns(cx, top);
 				break;
 			case 'E':
 				world.spawnEntity(Thing, cx, 0, {
@@ -634,7 +693,7 @@ export class SomnaScene extends DioramaScene {
 				talker(cx, {
 					who: 'LAMPFISH', color: '#7ff', animSheet: new AnimationSheet('somna-lampfish', 48, 32),
 					frames: [0, 1], frameTime: 0.4, bob: 6, bobSpeed: 2, z0: top + 22, dynamicLight: false,
-					light: { r: 1.1, g: 1, b: 0.5, radius: 110 }
+					light: { r: 1.6, g: 1.45, b: 0.8, radius: 150 }
 				});
 				break;
 			case 'd': {
@@ -738,6 +797,22 @@ export class SomnaScene extends DioramaScene {
 		}
 	}
 
+	/** Bursts the hero into a cloud of sparks; he stays hidden until `respawn()`. */
+	private burstHero(): void {
+		const hero = this.hero, world = this.diorama.world;
+		const x = hero.pos.x + hero.size.x / 2, z = Math.max(hero.pos.z, 0) + hero.height / 2;
+		hero.burst = true;
+		hero.vel.x = hero.vel.z = 0;
+		for (let i = 0; i < BURST_SPARKS; i++) {
+			const spark = world.spawnEntity(Spark, x, PLAY_Y, { z0: z });
+			// Faster than a shard's sparkle, and mostly upwards: an explosion
+			const angle = Math.random() * Math.PI * 2, speed = 120 + Math.random() * 160;
+			spark.vel.x = Math.cos(angle) * speed;
+			spark.vel.y = (Math.random() * 2 - 1) * 60;
+			spark.vel.z = 1.5 + Math.random() * 3.5;
+		}
+	}
+
 	/** The hero dropped below PIT_Z: the X pit is an exit, every other pit wakes him. */
 	fell(): void {
 		const tx = Math.floor((this.hero.pos.x + this.hero.size.x / 2) / TILESIZE);
@@ -755,10 +830,12 @@ export class SomnaScene extends DioramaScene {
 		run.wakes++;
 		hero.safe.set(10);
 		this.sfx('hurt');
+		this.burstHero();
 		this.diorama.world.flash(0x8060ff, 0.5, 0.8);
 		this.cameras.main.shake(160, 0.006);
 		this.tweens.add({
-			targets: this, lids: 1, duration: 180, yoyo: true, hold: 220,
+			// The sparks fly for a moment before the eyes close
+			targets: this, lids: 1, duration: 180, yoyo: true, hold: 220, delay: BURST_TIME * 1000,
 			onYoyo: () => {
 				hero.respawn(this.respawnX);
 				this.cam.x = limit(this.respawnX, VIEW_X, this.width * TILESIZE - VIEW_X);
@@ -792,11 +869,14 @@ export class SomnaScene extends DioramaScene {
 		const time = `${Math.floor(run.time / 60)}:${String(Math.floor(run.time % 60)).padStart(2, '0')}`;
 		this.tweens.add({
 			targets: this, lids: 1, duration: 2200, ease: 'Sine.easeInOut',
-			onComplete: () => this.banner.setText([
-				'you wake up.', '', `the dream lasted ${time}`,
-				`on the way you woke up ${run.wakes} time${run.wakes === 1 ? '' : 's'} without noticing`,
-				`dream shards ${run.shards}/${TOTAL_SHARDS}`, '', 'press R to fall asleep again'
-			])
+			onComplete: () => {
+				this.title.setText('you wake up');
+				this.banner.setText([
+					`the dream lasted ${time}`,
+					`on the way you woke up ${run.wakes} time${run.wakes === 1 ? '' : 's'} without noticing`,
+					`dream shards ${run.shards}/${TOTAL_SHARDS}`, '', 'press R to fall asleep again'
+				]);
+			}
 		});
 	}
 
@@ -825,8 +905,9 @@ export class SomnaScene extends DioramaScene {
 			this.boxText.setText('');
 			return;
 		}
-		this.box.fillStyle(0x0a0824, 0.78).fillRoundedRect(w / 2 - 316, h - 130, 632, 92, 10);
-		this.box.lineStyle(2, 0x8a7cff, 0.7).strokeRoundedRect(w / 2 - 316, h - 130, 632, 92, 10);
+		// Room for the name and two lines of text
+		this.box.fillStyle(0x0a0824, 0.78).fillRoundedRect(w / 2 - 316, h - 156, 632, 124, 10);
+		this.box.lineStyle(2, 0x8a7cff, 0.7).strokeRoundedRect(w / 2 - 316, h - 156, 632, 124, 10);
 		this.boxName.setText(t.who).setColor(t.color);
 		this.boxText.setText(t.lines[t.line].slice(0, Math.floor(t.chars)));
 	}
@@ -928,6 +1009,22 @@ export class SomnaScene extends DioramaScene {
 		});
 	}
 
+	/**
+	 * The rule of the light room: gravity breathes. Every few seconds the hero weighs
+	 * almost nothing (`world.gravity`) and a jump carries him over a whole field of
+	 * thorns; the sky brightens while it lasts.
+	 */
+	private updateFloat(): void {
+		const world = this.diorama.world, sky = this.room.look.sky;
+		// 0 = heavy, 1 = light; the light part lasts a little longer than a third
+		this.lightness = Math.max(0, Math.min(1, 0.5 + 0.75 * Math.sin(Timer.time * FLOAT_SPEED)));
+		world.gravity = GRAVITY * (1 - FLOAT_DEPTH * this.lightness);
+		const glow = 1 + 0.45 * this.lightness;
+		world.sky!.color.r = sky[0] * glow;
+		world.sky!.color.g = sky[1] * glow;
+		world.sky!.color.b = sky[2] * glow;
+	}
+
 	/** The rule of the stair room: past LOOP_AT, hero and camera go back down unseen. */
 	private updateLoop(): void {
 		const hero = this.hero;
@@ -966,6 +1063,7 @@ export class SomnaScene extends DioramaScene {
 		if (rule === 'tide') { this.updateTide(); }
 		if (rule === 'loop' && this.state === 'play') { this.updateLoop(); }
 		if (rule === 'roll') { this.roll += tick * (0.22 + 0.12 * Math.sin(Timer.time * 0.4)); }
+		if (rule === 'float') { this.updateFloat(); }
 		this.updateTalk(tick);
 
 		// The side view of the platformer example, plus the roll of the turning room
@@ -985,6 +1083,7 @@ export class SomnaScene extends DioramaScene {
 
 		const time = `${Math.floor(run.time / 60)}:${String(Math.floor(run.time % 60)).padStart(2, '0')}`;
 		this.hud.setText(this.state === 'title' ? '' :
-			`${this.room.title.split('.')[0]}   ✦ ${run.shards}/${TOTAL_SHARDS}   woke ${run.wakes}   ${time}`);
+			`${this.room.title.split('.')[0]}   ✦ ${run.shards}/${TOTAL_SHARDS}   woke ${run.wakes}   ${time}` +
+			(this.room.rule === 'float' ? `   weight ${'▮'.repeat(Math.round(5 - 4 * this.lightness)).padEnd(5, '▯')}` : ''));
 	}
 }

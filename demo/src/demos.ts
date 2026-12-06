@@ -71,7 +71,7 @@ export const DEMOS: DemoInfo[] = [
 	},
 	{
 		key: 'somna', title: 'Somnambula', genre: 'Dream platformer',
-		text: 'A five minute surreal dream in seven rooms, each bending one rule at runtime: shy floors, platforms that swap when giant eyes blink, a camera that rolls over, a breathing tide, stairs that never end.',
+		text: 'A five minute surreal dream in eight rooms, each bending one rule at runtime: shy floors, platforms that swap when giant eyes blink, a camera that rolls over, a breathing tide, gravity that comes and goes, stairs that never end.',
 		controls: 'A/D walk, Space jump, R retry room'
 	},
 	{

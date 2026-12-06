@@ -174,7 +174,7 @@ export const BIG_KEY = 'lancer-big';
 /** Glow margin around a big glyph, texels. */
 const GLOW = 4;
 /** Cell of a big glyph: the 6x7 bold glyph, its outline and the glow around it. */
-const BW = 6 + 2 + GLOW * 2, BH = 7 + 2 + GLOW * 2;
+export const BW = 6 + 2 + GLOW * 2, BH = 7 + 2 + GLOW * 2;
 /** Big glyphs overlap by the glow margins: the letter spacing that undoes them. */
 export const BIG_SPACING = -(GLOW * 2);
 

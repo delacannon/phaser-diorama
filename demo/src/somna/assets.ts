@@ -625,5 +625,7 @@ export function createSomnaTextures(scene: Phaser.Scene): void {
 	sheet(scene, 'somna-exit', 2, 1, 16, 24, exitDoor);
 	sheet(scene, 'somna-sign', 1, 1, 16, 16, () => sign);
 	sheet(scene, 'somna-thorns', 1, 1, 32, 8, () => thorns);
+	// The same thorns hanging from a ceiling
+	sheet(scene, 'somna-thorns-down', 1, 1, 32, 8, () => (x, y) => thorns(x, 7 - y));
 	createSky(scene);
 }

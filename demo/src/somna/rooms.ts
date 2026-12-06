@@ -17,6 +17,8 @@ import { STILE } from './assets';
  *   ~ tide floor: rises and falls like breathing
  *   / stairs up to the next column           W a wall that opens after three loops
  *
+ * Every other pit (height 0) is lined with thorns.
+ *
  * Scenery (`d`):  e giant eye   h hand   u moon   k clock
  */
 export interface Room {
@@ -46,7 +48,13 @@ export interface Room {
 	/** Root frequency of the room's music, in Hz. */
 	root: number;
 	/** The special rule of the room. */
-	rule?: 'roll' | 'tide' | 'loop' | 'blink';
+	rule?: 'roll' | 'tide' | 'loop' | 'blink' | 'float';
+	/**
+	 * Optional. A low ceiling lined with thorns over the columns marked '=' in `roof`
+	 * (same length as `o`): its height above the base floor, in steps of 16 world units.
+	 */
+	ceiling?: number;
+	roof?: string;
 }
 
 /** Length of the rising part of the endless stairs, in columns. */
@@ -119,7 +127,7 @@ export const ROOMS: Room[] = [
 	},
 	{
 		title: 'IV. which way is down',
-		h: 'k444444455566600666444555007778888888k',
+		h: 'k444444455566600666444666007778888888k',
 		o: '.P..f....^....M..o..m.P..M..o...^..E..',
 		d: '...u.......k........h.......k.........',
 		talk: [
@@ -136,11 +144,15 @@ export const ROOMS: Room[] = [
 		o: '.P.f..~~~~~~j~~~~~~.P.~~~~~j~~~~..E..',
 		d: '..e........u........h.........k......',
 		talk: [
-			["Finally, water. I'm a fish, you know.", 'The floor breathes here.', 'Ride the big breaths.']
+			["Finally, water. I'm a fish, you know.", 'The floor breathes here.', 'Ride the big breaths.', 'Mind the ceiling. Jump when the floor breathes out.']
 		],
 		look: { fog: 0x04202a, sky: [0.5, 1, 1], ambient: [0.85, 1.1, 1.1], ground: STILE.GLASS, back: STILE.SCENE, front: STILE.SEA },
 		root: 87.31,
-		rule: 'tide'
+		rule: 'tide',
+		// A jump from the crest of a breath, or a held bounce off a jellyfish, ends in the
+		// thorns; from the trough it is safe. The last stretch is open for the exit jump.
+		ceiling: 12,
+		roof: '......=============...======.........'
 	},
 	{
 		title: 'VI. the top of the stairs',
@@ -154,7 +166,20 @@ export const ROOMS: Room[] = [
 		rule: 'loop'
 	},
 	{
-		title: 'VII. almost morning',
+		title: 'VII. the light hours',
+		h: 'k5555555555555555500000055555599999555555555555555k',
+		o: '..P.f.^..^^^^^..o...M...P...c..^^^.^^^^.o.^M^...E..',
+		d: '...u.......h........k......u.........h..........k..',
+		talk: [
+			['The air is thin up here.', 'Every few breaths you weigh almost nothing.', 'Wait until you feel light. Then jump.'],
+			['I am mostly weightless.', 'You are mostly not.', 'Float as high as you like. The moths like that too.']
+		],
+		look: { fog: 0x140a3a, sky: [0.85, 0.8, 1.2], ambient: [1, 0.95, 1.2], ground: STILE.VELVET, back: STILE.SCENE, front: STILE.DEEP },
+		root: 116.54,
+		rule: 'float'
+	},
+	{
+		title: 'VIII. almost morning',
 		h: 'k5555555556666666666555555555k',
 		o: '.P..c.....o...f..........z....',
 		d: '...h......u.........k.........',
