@@ -32,7 +32,7 @@ export class Part extends Foe {
 		const [w, h] = SIZES[this.key];
 		this.hw = w * PX * 0.38;
 		this.hh = h * PX * 0.38;
-		this.play([0]);
+		this.playSeq([0]);
 	}
 	override step(): void {}
 	override died(): void {
@@ -42,7 +42,7 @@ export class Part extends Foe {
 	show(seq: number[], ft = 0.1): void {
 		const cur = this.currentAnim;
 		if (cur && cur.sequence.length === seq.length && cur.sequence.every((v, i) => v === seq[i])) { return; }
-		this.play(seq, ft);
+		this.playSeq(seq, ft);
 	}
 }
 
@@ -184,7 +184,7 @@ export class Warden extends Boss {
 	override setup(): void {
 		// The hull's hit box starts behind the core, so the core can be shot
 		this.hw = 25; this.hh = 20; this.hx = 13.5;
-		this.play([0]);
+		this.playSeq([0]);
 		this.weak = this.part('wardenCore', { core: true, hp: 140, score: 20000, armored: true, layer: LAYER.BOSS + 1 });
 		this.maxHp = 140;
 		this.guns = [this.part('wardenGun', { hp: 30, score: 3000, layer: LAYER.BOSS + 1 }), this.part('wardenGun', { hp: 30, score: 3000, layer: LAYER.BOSS + 1 })];
@@ -245,7 +245,7 @@ class Tentacle {
 	constructor(readonly boss: Boss, readonly side: number) {
 		for (let i = 0; i < 11; i++) { this.segs.push(boss.part('tentSeg', { armored: true, hp: 9999, score: 0, layer: LAYER.BOSS + 1 })); }
 		this.tip = boss.part('tentTip', { hp: 40, score: 5000, layer: LAYER.BOSS + 2, sparkColor: 3 });
-		this.tip.play([0, 1], 0.2);
+		this.tip.playSeq([0, 1], 0.2);
 	}
 	update(t: number, dt: number, ox: number, oz: number, angry: boolean): void {
 		if (this.tip._killed) {
@@ -281,7 +281,7 @@ export class Matriarch extends Boss {
 	private spiral = 0;
 	override setup(): void {
 		this.hw = 22; this.hh = 32; this.hx = 11.8;
-		this.play([0, 1], 0.4);
+		this.playSeq([0, 1], 0.4);
 		this.weak = this.part('mEye', { core: true, hp: 180, score: 25000, armored: true, layer: LAYER.BOSS + 1, sparkColor: 3 });
 		this.maxHp = 180;
 		this.tents = [new Tentacle(this, 1), new Tentacle(this, -1)];
@@ -331,7 +331,7 @@ export class Wyrm extends Boss {
 	override setup(): void {
 		this.hw = 14; this.hh = 9;
 		this.armored = false;
-		this.play([0]);
+		this.playSeq([0]);
 		// The head itself is the weak point
 		this.weak = this as unknown as Part;
 		this.hp = 220;
@@ -374,8 +374,8 @@ export class Wyrm extends Boss {
 			if (this.burst > 0 && (this.t * 12) % 1 < dt * 12) {
 				this.burst--;
 				this.aim(130, 2, (Math.random() - 0.5) * 0.15);
-				this.play([1]);
-				if (this.burst === 0) { this.play([0]); }
+				this.playSeq([1]);
+				if (this.burst === 0) { this.playSeq([0]); }
 			}
 			// Segments that rise out of the lava spit fire upwards
 			if (angry && (this.t * 3) % 1 < dt * 3) {
@@ -416,7 +416,7 @@ export class Colossus extends Boss {
 	private rain = 0;
 	override setup(): void {
 		this.hw = 22; this.hh = 32; this.hx = 12;
-		this.play([0, 1], 0.5);
+		this.playSeq([0, 1], 0.5);
 		this.weak = this.part('wardenCore', { core: true, hp: 200, score: 30000, armored: true, layer: LAYER.BOSS + 1, sparkColor: 5 });
 		this.weak.baseTint = [0.45, 1, 1];
 		this.weak.tint(0.45, 1, 1);
@@ -424,7 +424,7 @@ export class Colossus extends Boss {
 		this.shards = [];
 		for (let i = 0; i < 6; i++) {
 			const s = this.part('colShard', { hp: 22, score: 2000, layer: LAYER.BOSS + 2, sparkColor: 5 });
-			s.play([0, 1], 0.3);
+			s.playSeq([0, 1], 0.3);
 			this.shards.push(s);
 		}
 		this.beam = null;
@@ -505,7 +505,7 @@ export class Overmind extends Boss {
 	private wave = 0;
 	override setup(): void {
 		this.hw = 17; this.hh = 80; this.hx = 12;
-		this.play([0]);
+		this.playSeq([0]);
 		this.weak = this.part('omCore', { core: false, hp: 160, score: 20000, armored: true, layer: LAYER.BOSS + 1, sparkColor: 2 });
 		this.maxHp = 160;
 		this.pods = [];
@@ -520,7 +520,7 @@ export class Overmind extends Boss {
 			S.shake(1.2, 0.01);
 			S.clearBullets();
 			this.brain = this.part('omBrain', { core: true, hp: 260, score: 50000, layer: LAYER.BOSS + 2, sparkColor: 3 });
-			this.brain.play([0, 1, 2, 3], 0.12);
+			this.brain.playSeq([0, 1, 2, 3], 0.12);
 			this.brain.x = this.weak.x; this.brain.z = this.weak.z;
 			this.weak = this.brain;
 			this.maxHp = 260;
@@ -649,7 +649,7 @@ export class MidBoss extends Boss {
 		this.tile?.quad.setSize(w * PX * m.scale, h * PX * m.scale);
 		this.baseTint = m.tint;
 		this.tint(...m.tint);
-		this.play([0, 1], this.kind === 1 ? 0.25 : 0.12);
+		this.playSeq([0, 1], this.kind === 1 ? 0.25 : 0.12);
 		this.weak = this as unknown as Part;
 		this.hp = m.hp + S.rankLevel * 15;
 		this.maxHp = this.hp;
@@ -663,15 +663,15 @@ export class MidBoss extends Boss {
 		if (this.kind === 3) {
 			for (let i = 0; i < 4; i++) {
 				const p = this.part('colShard', { hp: 18, score: 1500, layer: LAYER.BOSS + 2, sparkColor: 5 });
-				p.play([0, 1], 0.3);
+				p.playSeq([0, 1], 0.3);
 				this.petals.push(p);
 			}
 		}
 		if (this.kind === 2) {
 			this.armL = this.part('golemArm', { shootable: false, deadly: false, hp: 9999, score: 0, layer: LAYER.BOSS + 1 });
 			this.armR = this.part('golemArm', { shootable: false, deadly: false, hp: 9999, score: 0, layer: LAYER.BOSS + 1 });
-			this.armL.play([0, 1], 0.1);
-			this.armR.play([0, 1], 0.1);
+			this.armL.playSeq([0, 1], 0.1);
+			this.armR.playSeq([0, 1], 0.1);
 		}
 	}
 	override hit(dmg: number): boolean {

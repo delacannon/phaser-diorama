@@ -1,6 +1,6 @@
 # API reference: entities
 
-The Entity base class, its helper types and entity pooling
+The Entity base class, its helper types, events and entity pooling
 
 Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 
@@ -9,7 +9,7 @@ Generated from the sources by `pnpm --filter demo docs:api`. Do not edit.
 *class* - `src/entities/Entity.ts`
 
 ```ts
-class Entity implements SectorEntity
+class Entity extends EventEmitter implements SectorEntity
 ```
 
 Base class for everything that lives in the 3D world.
@@ -33,6 +33,10 @@ class Blob extends Entity {
     }
 }
 ```
+
+Entities are event emitters with the same API as Phaser's (`on`, `once`, `off`,
+`emit`), see `EntityEvents` for what they emit. The `set...()` methods are chainable
+shorthands for the physics properties, in the style of Arcade Physics bodies.
 
 ### Entity.world
 
@@ -512,6 +516,31 @@ entity that last checked this one.
 
 **Default:** `0`
 
+### Entity.__landReady
+
+*internal*
+
+```ts
+__landReady: boolean
+```
+
+False until the first `update()` has run, so the entity settling on the floor
+when it appears is not reported as a landing.
+
+**Default:** `false`
+
+### Entity.__tweened
+
+*internal*
+
+```ts
+__tweened: boolean
+```
+
+True once `tween()` was used, so `kill()` knows it has tweens to stop.
+
+**Default:** `false`
+
 ### Entity.constructor
 
 ```ts
@@ -625,6 +654,291 @@ override init(x: number, y: number, settings?: EntitySettings): void {
 
 **Throws:** If the Phaser animation does not exist, uses several textures, or does not match the entity's `animSheet`.
 
+### Entity.play
+
+```ts
+play(key: string, ignoreIfPlaying?: boolean): this
+```
+
+Plays an animation, like `Sprite.play()`: switches `currentAnim` to it and starts
+it from its first frame. `key` is looked up in `anims` first; if there is no such
+animation, it is taken from Phaser's Animation Manager with `addAnimFromPhaser()`
+and stored in `anims` under the same key.
+
+```ts
+this.play(this.standing ? 'walk' : 'jump', true);
+```
+
+#### Parameters
+
+- `key` - Key of the animation in `anims`, or of a Phaser animation.
+- `ignoreIfPlaying` - If true and the animation is already the current one, it keeps playing instead of restarting. Default false.
+
+**Returns:** This entity.
+
+**Throws:** If there is neither an animation in `anims` nor a Phaser animation with that key (see `addAnimFromPhaser()` for more cases).
+
+### Entity.tween
+
+```ts
+tween(config: Omit<Phaser.Types.Tweens.TweenBuilderConfig, 'targets'>): Phaser.Tweens.Tween
+```
+
+Tweens the position of the entity with Phaser's TweenManager: the tween targets
+`pos`, so the properties to tween are `x`, `y` and `z`. The sprite follows on every
+step. Tweens started here are stopped when the entity is killed.
+
+The physics keep running during the tween: give an entity that is tweened on `z`
+a `gravityFactor` of 0, and keep in mind that tweening `x`/`y` moves it through
+walls.
+
+```ts
+door.tween({ z: 64, duration: 800, ease: 'Sine.easeInOut', yoyo: true });
+```
+
+#### Parameters
+
+- `config` - A Phaser tween config without `targets`. Its own `onUpdate` is still called.
+
+**Returns:** The Phaser tween.
+
+### Entity.setPosition
+
+```ts
+setPosition(x: number, y: number, z?: number): this
+```
+
+Sets the position. Unlike changing `pos` directly, this also moves the sprite
+right away.
+
+#### Parameters
+
+- `x` - Map x of the collision box, in pixels.
+- `y` - Map y of the collision box, in pixels.
+- `z` - Optional. Height, in world units. Default: unchanged.
+
+**Returns:** This entity.
+
+### Entity.setVelocity
+
+```ts
+setVelocity(x: number, y?: number, z?: number): this
+```
+
+Sets `vel`. As with Arcade Physics, `y` defaults to `x`.
+
+#### Parameters
+
+- `x` - Map x speed, in pixels per second.
+- `y` - Optional. Map y speed, in pixels per second. Default: `x`.
+- `z` - Optional. Vertical speed, in world units per 1/60 second. Default: unchanged.
+
+**Returns:** This entity.
+
+### Entity.setVelocityX
+
+```ts
+setVelocityX(x: number): this
+```
+
+Sets `vel.x`.
+
+#### Parameters
+
+- `x` - Map x speed, in pixels per second.
+
+**Returns:** This entity.
+
+### Entity.setVelocityY
+
+```ts
+setVelocityY(y: number): this
+```
+
+Sets `vel.y`.
+
+#### Parameters
+
+- `y` - Map y speed, in pixels per second.
+
+**Returns:** This entity.
+
+### Entity.setVelocityZ
+
+```ts
+setVelocityZ(z: number): this
+```
+
+Sets `vel.z`: positive is up, e.g. a jump.
+
+#### Parameters
+
+- `z` - Vertical speed, in world units per 1/60 second.
+
+**Returns:** This entity.
+
+### Entity.setAcceleration
+
+```ts
+setAcceleration(x: number, y?: number, z?: number): this
+```
+
+Sets `accel`. As with Arcade Physics, `y` defaults to `x`.
+
+#### Parameters
+
+- `x` - Map x acceleration, per second.
+- `y` - Optional. Map y acceleration, per second. Default: `x`.
+- `z` - Optional. Vertical acceleration, per second. Default: unchanged.
+
+**Returns:** This entity.
+
+### Entity.setAccelerationX
+
+```ts
+setAccelerationX(x: number): this
+```
+
+Sets `accel.x`.
+
+#### Parameters
+
+- `x` - Map x acceleration, per second.
+
+**Returns:** This entity.
+
+### Entity.setAccelerationY
+
+```ts
+setAccelerationY(y: number): this
+```
+
+Sets `accel.y`.
+
+#### Parameters
+
+- `y` - Map y acceleration, per second.
+
+**Returns:** This entity.
+
+### Entity.setAccelerationZ
+
+```ts
+setAccelerationZ(z: number): this
+```
+
+Sets `accel.z`.
+
+#### Parameters
+
+- `z` - Vertical acceleration, per second.
+
+**Returns:** This entity.
+
+### Entity.setMaxVelocity
+
+```ts
+setMaxVelocity(x: number, y?: number, z?: number): this
+```
+
+Sets `maxVel`. As with Arcade Physics, `y` defaults to `x`.
+
+#### Parameters
+
+- `x` - Top map x speed, in pixels per second.
+- `y` - Optional. Top map y speed, in pixels per second. Default: `x`.
+- `z` - Optional. Top vertical speed, in world units per 1/60 second. Default: unchanged.
+
+**Returns:** This entity.
+
+### Entity.setFriction
+
+```ts
+setFriction(x: number, y?: number): this
+```
+
+Sets `friction`, the deceleration while not accelerating. As with Arcade Physics,
+`y` defaults to `x`.
+
+#### Parameters
+
+- `x` - Map x deceleration, in pixels per second squared.
+- `y` - Optional. Map y deceleration. Default: `x`.
+
+**Returns:** This entity.
+
+### Entity.setDrag
+
+```ts
+setDrag(x: number, y?: number): this
+```
+
+The Arcade Physics name of `setFriction()`: Arcade's linear drag is what
+`friction` is here.
+
+#### Parameters
+
+- `x` - Map x deceleration, in pixels per second squared.
+- `y` - Optional. Map y deceleration. Default: `x`.
+
+**Returns:** This entity.
+
+### Entity.setBounce
+
+```ts
+setBounce(value: number): this
+```
+
+Sets `bounciness`, for all axes.
+
+#### Parameters
+
+- `value` - 0 = stops on impact, 1 = bounces back at full speed.
+
+**Returns:** This entity.
+
+### Entity.setGravityFactor
+
+```ts
+setGravityFactor(factor: number): this
+```
+
+Sets `gravityFactor`.
+
+#### Parameters
+
+- `factor` - Factor for `world.gravity`: 0 = floats, negative = rises.
+
+**Returns:** This entity.
+
+### Entity.setAlpha
+
+```ts
+setAlpha(alpha: number): this
+```
+
+Sets the opacity of the sprite. Does nothing for an entity without `tile`.
+
+#### Parameters
+
+- `alpha` - 0 = invisible, 1 = opaque.
+
+**Returns:** This entity.
+
+### Entity.setFlipX
+
+```ts
+setFlipX(flip: boolean): this
+```
+
+Sets `flipX`; the sprite is mirrored on its next `updateQuad()`.
+
+#### Parameters
+
+- `flip` - True to mirror the sprite horizontally.
+
+**Returns:** This entity.
+
 ### Entity.kill
 
 ```ts
@@ -634,6 +948,7 @@ kill(): void
 Removes the entity from the game. It stops being drawn, updated and checked
 immediately and is taken out of the world's entity list at the end of the current
 update. If pooling is enabled for its class the instance is then kept for reuse.
+Tweens started with `tween()` are stopped.
 
 ### Entity.remove
 
@@ -651,13 +966,13 @@ changes its map position.
 receiveDamage(amount: number, _from?: Entity): void
 ```
 
-Subtracts an amount from `health` and kills the entity if no health is left.
-Override it to react to damage.
+Subtracts an amount from `health`, emits `EntityEvents.DAMAGE` and kills the
+entity if no health is left. Override it to react to damage.
 
 #### Parameters
 
 - `amount` - The damage, in health points.
-- `_from` - Optional. The entity that caused the damage; not used here.
+- `_from` - Optional. The entity that caused the damage; passed on to listeners.
 
 ### Entity.touches
 
@@ -796,6 +1111,7 @@ friction to the velocity, moves the entity on the map against the collision map
 (`handleMovementTrace()`), moves it vertically and keeps it on the floor (the
 floor height of the height map, or 0 without one) and below the ceiling, sets
 `standing`, advances the `currentAnim` and syncs the sprite (`updateQuad()`).
+Emits `EntityEvents.LAND` and `EntityEvents.ANIMATION_COMPLETE`.
 Override it for game logic and call `super.update()`.
 
 ### Entity.updateQuad
@@ -896,3 +1212,45 @@ Calling it again for the same class has no effect.
 #### Parameters
 
 - `entityClass` - The Entity subclass (the class itself, not an instance).
+
+## EntityEvents
+
+*constant* - `src/entities/events.ts`
+
+```ts
+const EntityEvents: {
+	readonly SPAWN: 'spawn';
+	readonly KILL: 'kill';
+	readonly DAMAGE: 'damage';
+	readonly CHECK: 'check';
+	readonly COLLIDE: 'collide';
+	readonly LAND: 'land';
+	readonly ANIMATION_COMPLETE: 'animationcomplete';
+}
+```
+
+The events an Entity emits, by constant name, in the style of Phaser's `Events`
+namespaces. Listen with `entity.on(EntityEvents.KILL, ...)` or the plain string.
+
+Listeners stay registered when a pooled entity is killed and reused (see
+`enableEntityPool()`): add them once in `init()`, or remove them yourself.
+
+## WorldEvents
+
+*constant* - `src/entities/events.ts`
+
+```ts
+const WorldEvents: {
+	readonly SPAWN: 'spawn';
+	readonly KILL: 'kill';
+	readonly CHECK: 'check';
+	readonly COLLIDE: 'collide';
+}
+```
+
+The events a World emits, by constant name. They mirror the entity events, with the
+entities involved as the first arguments, so one listener can watch all entities.
+
+```ts
+world.on(WorldEvents.KILL, (ent: Entity) => { if (ent instanceof Enemy) score++; });
+```

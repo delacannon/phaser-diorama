@@ -63,7 +63,7 @@ export class Decor extends Actor {
 	/** Dies when it reaches the floor of the play plane (slime drops). */
 	splat = false;
 	override spawned(): void {
-		this.play([this.frame]);
+		this.playSeq([this.frame]);
 		this.tile?.quad.setSize(40 * PX * this.size2, 40 * PX * this.size2);
 	}
 	override step(dt: number): void {
@@ -75,7 +75,7 @@ export class Decor extends Actor {
 		}
 		if (this.fade && this.life) {
 			const f = this.fade[Math.min(this.fade.length - 1, Math.floor(this.age / this.life * this.fade.length))];
-			if (this.currentAnim?.tile !== f) { this.play([f]); }
+			if (this.currentAnim?.tile !== f) { this.playSeq([f]); }
 		}
 		this.rot += this.spin * dt;
 		if (this.strobe) {
@@ -83,7 +83,7 @@ export class Decor extends Actor {
 			const t = (this.age + this.spin * 10) % 1.4;
 			const on = t < 0.06 || (t > 0.14 && t < 0.2);
 			const want = on ? 19 : 18;
-			if (this.currentAnim?.tile !== want) { this.play([want]); }
+			if (this.currentAnim?.tile !== want) { this.playSeq([want]); }
 		}
 		const half = VIEW_X * (DIST - this.layer) / DIST;
 		if (this.x < S.camX - half - 60 || this.x > S.camX + half + 400 || (this.life && this.age > this.life) || this.z < -150 ||
@@ -115,7 +115,7 @@ export class Vine extends Actor {
 	/** Retracts into the ceiling when the ship comes close. */
 	shy = false;
 	override spawned(): void {
-		this.play([this.frame]);
+		this.playSeq([this.frame]);
 		this.shy = this.frame < 4 && Math.random() < 0.4;
 		this.ax = this.x;
 		this.az = this.z;
@@ -175,7 +175,7 @@ export class VineLoop extends Actor {
 	dropV = 0;
 	phase = 0;
 	override spawned(): void {
-		this.play([this.frame]);
+		this.playSeq([this.frame]);
 		this.ax = this.x;
 		this.az = this.z;
 		this.drop = this.dropV = 0;
@@ -211,7 +211,7 @@ export class Skyline extends Actor {
 	frame = 0;
 	size2 = 3;
 	override spawned(): void {
-		this.play([this.frame]);
+		this.playSeq([this.frame]);
 		this.tile?.quad.setSize(160 * PX * this.size2, 80 * PX * this.size2);
 	}
 	override step(): void {
@@ -402,7 +402,7 @@ export class BgVolcano extends Actor {
 	private puff = 0;
 	private erupt = 1;
 	override spawned(): void {
-		this.play([0, 1], 0.4);
+		this.playSeq([0, 1], 0.4);
 		this.puff = 0;
 		this.erupt = 1 + Math.random() * 2;
 		this.tint(0.75, 0.6, 0.55);

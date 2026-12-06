@@ -160,7 +160,7 @@ export class Actor extends Entity {
 	spawned(): void {}
 
 	/** Replaces the animations by one sequence. */
-	play(seq: readonly number[], frameTime = 0.1, stop = false): void {
+	playSeq(seq: readonly number[], frameTime = 0.1, stop = false): void {
 		this.anims = {};
 		this.currentAnim = null;
 		this.addAnim('a', frameTime, seq, stop);
@@ -246,7 +246,7 @@ export class Boom extends Actor {
 	/** 0 small, 1 medium, 2 large. */
 	big = 0;
 	override spawned(): void {
-		this.play([0, 1, 2, 3, 4, 5, 6, 7], 0.045, true);
+		this.playSeq([0, 1, 2, 3, 4, 5, 6, 7], 0.045, true);
 	}
 	override init(x: number, y: number, settings?: EntitySettings): void {
 		// Not pooled: the size picks the sheet, and the sprite is made for that sheet
@@ -273,7 +273,7 @@ export class Spark extends Actor {
 	grav = 160;
 	override spawned(): void {
 		const s = this.color * 4;
-		this.play([s, s + 1, s + 2, s + 3], 0.08 + Math.random() * 0.08, true);
+		this.playSeq([s, s + 1, s + 2, s + 3], 0.08 + Math.random() * 0.08, true);
 		const a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 110;
 		this.vx = Math.cos(a) * v + (this.vx || 0);
 		this.vz = Math.sin(a) * v + 30;

@@ -170,7 +170,7 @@ export class Stage {
 	personAt(x: number, y: number): Person | undefined {
 		for (const person of this.people.values()) {
 			// Actors know their tile; the boss is a plain billboard on the tile of its thing
-			const actor = person.sprite as Partial<Actor>;
+			const actor = person.sprite as Partial<Pick<Actor, 'gx' | 'gy'>>;
 			if ((actor.gx ?? person.thing.x) === x && (actor.gy ?? person.thing.y) === y) { return person; }
 		}
 		return undefined;

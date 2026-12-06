@@ -52,7 +52,7 @@ export class Bolt extends PShot {
 		super.spawned();
 		this.hw = 6;
 		this.hh = 3;
-		this.play([this.frame]);
+		this.playSeq([this.frame]);
 		this.rot = Math.atan2(this.vz, this.vx);
 	}
 }
@@ -67,7 +67,7 @@ export class Lance extends PShot {
 		super.spawned();
 		this.hw = 12;
 		this.hh = 2 * this.wide;
-		this.play([0, 1], 0.05);
+		this.playSeq([0, 1], 0.05);
 		this.tile?.quad.setSize(40 * 0.6 * 1.0, 6 * 0.6 * this.wide);
 	}
 }
@@ -81,7 +81,7 @@ export class Ripple extends PShot {
 	grow = 1;
 	override spawned(): void {
 		super.spawned();
-		this.play([0, 1], 0.06);
+		this.playSeq([0, 1], 0.06);
 	}
 	override step(dt: number): void {
 		super.step(dt);
@@ -105,7 +105,7 @@ export class Missile extends PShot {
 		this.hh = 3;
 		this.dmg = 3;
 		this.target = null;
-		this.play([0, 1], 0.06);
+		this.playSeq([0, 1], 0.06);
 	}
 	override step(dt: number): void {
 		if (this.dir === 0) {
@@ -149,7 +149,7 @@ export class Burst extends PShot {
 	power = 1;
 	override spawned(): void {
 		super.spawned();
-		this.play([0, 1, 2, 3], 0.05);
+		this.playSeq([0, 1, 2, 3], 0.05);
 		this.hw = 14 * this.power;
 		this.hh = 10 * this.power;
 		this.dmg = Math.round(8 + 22 * this.power);
@@ -175,7 +175,7 @@ export class OptionPod extends Actor {
 	override cull = false;
 	index = 0;
 	override spawned(): void {
-		this.play([0, 1, 2, 3], 0.08);
+		this.playSeq([0, 1, 2, 3], 0.08);
 	}
 	override step(dt: number): void {
 		const ship = S.ship;
@@ -208,7 +208,7 @@ export class Halo extends Actor {
 
 	override spawned(): void {
 		this.hw = this.hh = 8;
-		this.play([0, 1, 2, 3], 0.06);
+		this.playSeq([0, 1, 2, 3], 0.06);
 	}
 
 	get docked(): boolean {
@@ -266,7 +266,7 @@ class ChargeFx extends Actor {
 	override layer = LAYER.FX;
 	override cull = false;
 	override spawned(): void {
-		this.play([0, 1, 2, 3], 0.05);
+		this.playSeq([0, 1, 2, 3], 0.05);
 	}
 }
 
@@ -299,7 +299,7 @@ export class Ship extends Actor {
 		this.hh = 2.5;
 		this.shield = 3;
 		this.trail.length = 0;
-		this.play([0, 1], 0.05);
+		this.playSeq([0, 1], 0.05);
 	}
 
 	/** Set when the stage is cleared: the ship flies off to the right. */
@@ -334,7 +334,7 @@ export class Ship extends Actor {
 		const bank = dz > 0 ? 2 : dz < 0 ? 4 : 0;
 		this.flip = (this.flip + dt * 20) % 2;
 		const frame = bank + (this.flip < 1 ? 0 : 1);
-		if (this.currentAnim && this.currentAnim.tile !== frame) { this.play([frame]); }
+		if (this.currentAnim && this.currentAnim.tile !== frame) { this.playSeq([frame]); }
 
 		const head = this.trail[0];
 		if (!head || Math.abs(head.x - this.lx) + Math.abs(head.z - this.z) > 1.2) {

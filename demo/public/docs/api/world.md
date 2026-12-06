@@ -1972,7 +1972,7 @@ The World calls it once after a level was loaded.
 *class* - `src/world/World.ts`
 
 ```ts
-class World
+class World extends EventEmitter
 ```
 
 The game world: the loaded level, its entities and the logic to update and
@@ -1986,6 +1986,8 @@ const world = this.diorama.world;
 world.registerEntities({ Player, Enemy });
 world.loadLevel(levelData);
 ```
+
+The World is an event emitter like Phaser's; see `WorldEvents` for what it emits.
 
 ### World.system
 

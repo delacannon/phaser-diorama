@@ -181,7 +181,7 @@ export class Bullet extends Actor {
 	override spawned(): void {
 		const k = KINDS[this.kind];
 		this.hw = this.hh = k.r;
-		this.play([k.frame, k.frame + 1], 0.08);
+		this.playSeq([k.frame, k.frame + 1], 0.08);
 		this.rot = k.rotate ? Math.atan2(this.vz, this.vx) : 0;
 		S.bullets.push(this);
 	}
@@ -246,7 +246,7 @@ export class Medal extends Actor {
 		this.hw = this.hh = 5;
 		this.vx = (Math.random() - 0.5) * 50;
 		this.vz = 30 + Math.random() * 40;
-		this.play([0, 1, 2, 3], 0.06);
+		this.playSeq([0, 1, 2, 3], 0.06);
 		S.medals.push(this);
 	}
 	override step(dt: number): void {
@@ -289,7 +289,7 @@ export class Item extends Actor {
 	}
 	setKind(k: number): void {
 		this.kind = k;
-		this.play([k * 2, k * 2 + 1], 0.15);
+		this.playSeq([k * 2, k * 2 + 1], 0.15);
 	}
 	override step(dt: number): void {
 		// Drifts with the scroll, slower, and bobs

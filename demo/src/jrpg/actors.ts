@@ -65,15 +65,18 @@ export class Billboard extends Entity {
 	}
 
 	/**
-	 * Switches to an animation of Phaser's Animation Manager. All animations of one
-	 * sprite have to use the same texture.
+	 * Switches to an animation of Phaser's Animation Manager and places the sprite right
+	 * away. All animations of one sprite have to use the same texture.
 	 *
+	 * @override
 	 * @param key - Key of the Phaser animation (`scene.anims.create({ key })`).
+	 * @param ignoreIfPlaying - Keep playing if it already is the current animation.
 	 */
-	play(key: string): void {
+	override play(key: string, ignoreIfPlaying = false): this {
 		// The first call creates the entity's atlas sheet and its quad from the animation
-		this.currentAnim = this.anims[key] ?? this.addAnimFromPhaser(key, key);
+		super.play(key, ignoreIfPlaying);
 		this.update();
+		return this;
 	}
 
 	/**

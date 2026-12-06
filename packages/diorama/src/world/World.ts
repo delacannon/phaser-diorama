@@ -1,6 +1,8 @@
+import { EventEmitter } from 'eventemitter3';
 import type { Animation } from '../animations/Animation.js';
 import type { Sky } from '../display/Sky.js';
 import { Entity, type EntityClass, type EntitySettings } from '../entities/Entity.js';
+import { EntityEvents, WorldEvents } from '../entities/events.js';
 import type { Hud } from '../hud/Hud.js';
 import type { DioramaPlugin } from '../plugin/DioramaPlugin.js';
 import { MAX_LIGHTS } from '../renderer/Program.js';
@@ -157,9 +159,11 @@ const COLLIDES = Entity.COLLIDES;
  * world.loadLevel(levelData);
  * ```
  *
+ * The World is an event emitter like Phaser's; see `WorldEvents` for what it emits.
+ *
  * @since 1.0.0
  */
-export class World {
+export class World extends EventEmitter {
 	/**
 	 * All entities of the world, in the order they were spawned. Entities that were
 	 * killed during an update stay in here (with `_killed` set) until the end of it.
@@ -442,7 +446,9 @@ export class World {
 	 * @param system - The plugin this world belongs to. It provides the renderer, the
 	 * camera, the images and the frame time.
 	 */
-	constructor(public readonly system: DioramaPlugin) {}
+	constructor(public readonly system: DioramaPlugin) {
+		super();
+	}
 
 	/**
 	 * Registers entity classes, so that levels can refer to them by name. Classes
@@ -850,6 +856,8 @@ export class World {
 		if (ent.name) {
 			this.namedEntities[ent.name] = ent;
 		}
+		ent.emit(EntityEvents.SPAWN, ent);
+		this.emit(WorldEvents.SPAWN, ent);
 		return ent;
 	}
 
@@ -902,6 +910,8 @@ export class World {
 		// of an update cycle, so remember it and remove it afterwards.
 		ent._killed = true;
 		this.deferredKill.push(ent);
+		ent.emit(EntityEvents.KILL, ent);
+		this.emit(WorldEvents.KILL, ent);
 	}
 
 	/**
@@ -1312,14 +1322,48 @@ export class World {
 		if (a._killed || b._killed) { return; }
 
 		// Do these entities want checks?
-		if (a.checkAgainst & b.type) { a.check(b); }
-		if (b.checkAgainst & a.type) { b.check(a); }
+		if (a.checkAgainst & b.type) { this.checkOne(a, b); }
+		if (b.checkAgainst & a.type) { this.checkOne(b, a); }
 
 		// If this pair allows collision, solve it! At least one entity must
 		// collide ACTIVE or FIXED, while the other one must not collide NEVER.
 		if (a.collides && b.collides && a.collides + b.collides > COLLIDES.ACTIVE) {
 			this.solveCollision(a, b);
 		}
+	}
+
+	/**
+	 * Calls `a.check(b)` and emits the check events.
+	 *
+	 * @since 1.1.0
+	 * @internal
+	 *
+	 * @param a - The entity whose `checkAgainst` matched.
+	 * @param b - The entity it overlaps.
+	 */
+	private checkOne(a: Entity, b: Entity): void {
+		a.check(b);
+		a.emit(EntityEvents.CHECK, b);
+		this.emit(WorldEvents.CHECK, a, b);
+	}
+
+	/**
+	 * Calls `collideWith()` on both entities of a separated pair and emits the collide
+	 * events.
+	 *
+	 * @since 1.1.0
+	 * @internal
+	 *
+	 * @param a - The first entity.
+	 * @param b - The second entity.
+	 * @param axis - The map axis on which they were pushed apart.
+	 */
+	private collided(a: Entity, b: Entity, axis: 'x' | 'y'): void {
+		a.collideWith(b, axis);
+		b.collideWith(a, axis);
+		a.emit(EntityEvents.COLLIDE, b, axis);
+		b.emit(EntityEvents.COLLIDE, a, axis);
+		this.emit(WorldEvents.COLLIDE, a, b, axis);
 	}
 
 	/**
@@ -1347,14 +1391,12 @@ export class World {
 		if (a.last.x + a.size.x > b.last.x && a.last.x < b.last.x + b.size.x) {
 			if (a.last.y < b.last.y) { this.separate(a, b, weak, 'y'); }
 			else { this.separate(b, a, weak, 'y'); }
-			a.collideWith(b, 'y');
-			b.collideWith(a, 'y');
+			this.collided(a, b, 'y');
 		}
 		else if (a.last.y + a.size.y > b.last.y && a.last.y < b.last.y + b.size.y) {
 			if (a.last.x < b.last.x) { this.separate(a, b, weak, 'x'); }
 			else { this.separate(b, a, weak, 'x'); }
-			a.collideWith(b, 'x');
-			b.collideWith(a, 'x');
+			this.collided(a, b, 'x');
 		}
 	}
 

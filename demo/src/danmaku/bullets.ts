@@ -28,7 +28,7 @@ export interface Mods {
 	/** Delay in seconds after which `then` is called, once. `accel` and `spin` end then. */
 	after?: number;
 	/**
-	 * Called `after` seconds after the shot with the bullet: turn it (`b.setVelocity()`),
+	 * Called `after` seconds after the shot with the bullet: turn it (`b.setCourse()`),
 	 * re-aim it, or let it burst into more bullets and `b.kill()` it.
 	 */
 	then?: (b: Bullet) => void;
@@ -159,7 +159,7 @@ export class Bullet extends FieldEntity {
 		this.grazed = false;
 		this.mods = mods ?? null;
 		this.timer = mods?.then ? (mods.after ?? 0) : 0;
-		this.setVelocity(angle, speed);
+		this.setCourse(angle, speed);
 	}
 
 	/**
@@ -169,7 +169,7 @@ export class Bullet extends FieldEntity {
 	 * @param angle - Flight direction in radians: 0 = right, PI / 2 = down the screen.
 	 * @param speed - Optional. Speed in pixels per second. Default: the current speed.
 	 */
-	setVelocity(angle: number, speed = this.speed): void {
+	setCourse(angle: number, speed = this.speed): void {
 		this.angle = angle;
 		this.speed = speed;
 		this.vx = Math.cos(angle) * speed;
@@ -230,7 +230,7 @@ export class Bullet extends FieldEntity {
 				// Stop at the cap, whether speeding up or slowing down
 				if ((mods.accel > 0) === (speed > cap)) { speed = cap; }
 			}
-			this.setVelocity(this.angle + (mods.spin ?? 0) * dt, speed);
+			this.setCourse(this.angle + (mods.spin ?? 0) * dt, speed);
 		}
 		if (this.timer > 0 && (this.timer -= dt) <= 0) {
 			// The modifiers end here: what the bullet does from now on is up to `then`
