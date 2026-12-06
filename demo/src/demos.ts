@@ -45,6 +45,21 @@ export const DEMOS: DemoInfo[] = [
 		controls: 'WASD/arrows move, Space shoot'
 	},
 	{
+		key: 'lancer', title: 'Nova Lancer', genre: 'Arcade shmup',
+		text: 'A five stage arcade shoot \'em up: layered parallax scenery, slopes and crushers in the height map, a Halo force orb, charge beam, chains and five multi-part bosses.',
+		controls: 'Arrows move, Z fire, X hold beam, C halo, Enter start'
+	},
+	{
+		key: 'derelict', title: 'Derelict', genre: 'Sci-fi horror FPS',
+		text: 'Horror FPS on a derelict pilgrim ship: an armoured marine against a brood that rises from the dead and drops from the ceiling. Motion tracker, flamer, breaker and cipher puzzles, logs - and every kill paints blood onto the deck and walls with runtime tile edits.',
+		controls: 'WASD + mouse, click fire, R reload, 1-2 weapons, E use'
+	},
+	{
+		key: 'kana', title: 'Dungeons & Kanas', genre: 'Kana dungeon crawler',
+		text: 'Learn hiragana or katakana in a portrait, one finger crawler: generated mazes in five themes with their own yokai, each showing a kana - tap its romaji in time to strike (mirrored yokai ask the other way). Spaced repetition, a grimoire of mastered kana, treasures and quiet music.',
+		controls: 'Tap/swipe to walk and turn, tap answers (or arrows, 1-4)'
+	},
+	{
 		key: 'danmaku', title: 'Wisp Storm', genre: 'Bullet hell',
 		text: 'Vertical danmaku over a scrolling 3D landscape: hundreds of pooled bullets, focus mode with a tiny hitbox, graze, bombs, a boss with pattern phases.',
 		controls: 'Arrows move, Z shoot, Shift focus, X bomb'
@@ -53,6 +68,11 @@ export const DEMOS: DemoInfo[] = [
 		key: 'platform', title: 'Wisp Climb', genre: 'Platformer',
 		text: 'Side view run and jump over height map terrain with real parallax; lifts and crumbling blocks change the level at runtime.',
 		controls: 'A/D run, Space jump'
+	},
+	{
+		key: 'somna', title: 'Somnambula', genre: 'Dream platformer',
+		text: 'A five minute surreal dream in seven rooms, each bending one rule at runtime: shy floors, platforms that swap when giant eyes blink, a camera that rolls over, a breathing tide, stairs that never end.',
+		controls: 'A/D walk, Space jump, R retry room'
 	},
 	{
 		key: 'slopes', title: 'Wisp Hills', genre: 'Slope platformer',

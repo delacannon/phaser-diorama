@@ -93,12 +93,23 @@ const LAYOUTS: Record<string, Layout> = {
 		top: [RESTART]
 	},
 	shmup: { stick: ARROWS, buttons: [{ label: 'FIRE', key: 'SPACE', toggle: true }] },
+	derelict: {
+		stick: ARROWS,
+		buttons: [{ label: 'FIRE', key: 'SPACE' }, { label: 'USE', key: 'E' }, { label: 'RELOAD', key: 'R' }],
+		top: [{ label: 'START', key: 'ENTER' }, { label: 'WEAPON', key: 'Q' }, { label: 'MAP', key: 'M' }]
+	},
+	lancer: {
+		stick: ARROWS,
+		buttons: [{ label: 'FIRE', key: 'Z', toggle: true }, { label: 'BEAM', key: 'X' }, { label: 'HALO', key: 'C' }],
+		top: [{ label: 'START', key: 'ENTER' }]
+	},
 	danmaku: {
 		stick: ARROWS,
 		buttons: [{ label: 'SHOT', key: 'Z', toggle: true }, { label: 'FOCUS', key: 'SHIFT' }, { label: 'BOMB', key: 'X' }],
 		top: [RESTART]
 	},
 	platform: { stick: { left: 'A', right: 'D' }, buttons: [{ label: 'JUMP', key: 'SPACE' }], top: [RESTART] },
+	somna: { stick: { left: 'A', right: 'D' }, buttons: [{ label: 'JUMP', key: 'SPACE' }], top: [RESTART] },
 	slopes: {
 		stick: { left: 'A', right: 'D' },
 		buttons: [{ label: 'JUMP', key: 'SPACE' }, { label: 'ROLL', key: 'S' }],

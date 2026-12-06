@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="theme-color" content="#1a1016">
+	<title>Dungeons &amp; Kanas</title>
+	<style>
+		@font-face { font-family: 'Pixelify Sans'; font-weight: 400 700; font-display: block; src: url('./fonts/pixelify-sans.woff2') format('woff2'); }
+		html, body { margin: 0; height: 100%; background: #0a0608; overflow: hidden; overscroll-behavior: none; }
+		/* The dynamic viewport height: the visible area between the phone's browser bars */
+		#game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
+		#game:fullscreen { width: 100% !important; height: 100% !important; background: #0a0608; }
+		canvas { image-rendering: pixelated; touch-action: none; }
+	</style>
+</head>
+<body>
+	<div id="game"></div>
+	<script type="module" src="/src/kana.ts"></script>
+</body>
+</html>

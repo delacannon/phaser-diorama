@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && node scripts/docs-api.mjs --check && node scripts/docs-check.mjs",
     "docs:api": "node scripts/docs-api.mjs --check",
-    "docs:check": "node scripts/docs-check.mjs"
+    "docs:check": "node scripts/docs-check.mjs",
+    "build:itch": "vite build --config vite.itch.config.ts && mv dist-itch/itch.html dist-itch/index.html && mkdir -p dist-itch/fonts && cp public/fonts/pixelify-sans.woff2 dist-itch/fonts/ && cd dist-itch && rm -f ../dungeons-and-kanas-itch.zip && zip -qr ../dungeons-and-kanas-itch.zip ."
   },
   "dependencies": {
     "phaser": "^4.2.1",

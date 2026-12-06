@@ -33,7 +33,11 @@ export default defineConfig({
 				slopes: fileURLToPath(new URL('./slopes.html', import.meta.url)),
 				octo: fileURLToPath(new URL('./octo.html', import.meta.url)),
 				jrpg: fileURLToPath(new URL('./jrpg.html', import.meta.url)),
-				cards: fileURLToPath(new URL('./cards.html', import.meta.url))
+				cards: fileURLToPath(new URL('./cards.html', import.meta.url)),
+				lancer: fileURLToPath(new URL('./lancer.html', import.meta.url)),
+				somna: fileURLToPath(new URL('./somna.html', import.meta.url)),
+				derelict: fileURLToPath(new URL('./derelict.html', import.meta.url)),
+				kana: fileURLToPath(new URL('./kana.html', import.meta.url))
 			}
 		}
 	}
