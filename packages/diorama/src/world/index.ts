@@ -10,4 +10,5 @@ export { Tile } from './Tile.js';
 export { TileMap, type MapData } from './TileMap.js';
 export { TileMesh, type MeshGroup } from './TileMesh.js';
 export { WallMap } from './WallMap.js';
-export { World, type LevelData, type LevelEntity, type LevelLayer, type PointLight } from './World.js';
+export { MAX_STOREYS, StackedCollisionMap, StackedHeightMap, type Storey, StoreyStack } from './Storeys.js';
+export { World, type LevelData, type LevelEntity, type LevelLayer, type LevelStorey, type PointLight } from './World.js';

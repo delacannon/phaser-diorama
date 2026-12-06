@@ -55,6 +55,13 @@ export class HeightGeometry extends TileMap implements GeometryMap {
 	 * @param lightMap - The light map the faces are tinted with, or null for no tint.
 	 * @param collisionMap - Optional. The collision map; its diagonal tiles (see DIAGONAL)
 	 * get a wall face from corner to corner.
+	 * @param slab - Optional. In a level with storeys: true for a tile whose ceiling is
+	 * the underside of a floor of a storey above. No drop is built down to such a
+	 * ceiling, since the space above it belongs to the storey above. Default null.
+	 * @param wallTop - Optional. In a level with storeys: the height at which a wall
+	 * block ends because a storey above begins there (Infinity if none). Wall faces stop
+	 * at that height instead of reaching up to the ceiling of the open cell in front of
+	 * them. Default null.
 	 */
 	constructor(
 		private readonly heightMap: HeightMap,
@@ -62,7 +69,9 @@ export class HeightGeometry extends TileMap implements GeometryMap {
 		private readonly ceilingMap: FloorMap | null,
 		private readonly wallMap: WallMap | null,
 		private readonly lightMap: LightMap | null,
-		private readonly collisionMap: CollisionMap | null = null
+		private readonly collisionMap: CollisionMap | null = null,
+		private readonly slab: ((x: number, y: number) => boolean) | null = null,
+		private readonly wallTop: ((x: number, y: number) => number) | null = null
 	) {
 		super(floorMap.tilesize, floorMap.data);
 		this.name = 'heights';
@@ -263,8 +272,10 @@ export class HeightGeometry extends TileMap implements GeometryMap {
 					// A wall block: one face from our floor up to our ceiling
 					if (wallMap && wallMap.hasTile(nx, ny)) {
 						const tile = wallMap.data[ny][nx] - 1;
+						const top = Math.min(ceil, this.wallTop?.(nx, ny) ?? Infinity);
+						if (top <= hc + EPS && top < ceil) { continue; }
 						this.vertical(
-							out, ex, ey, ts / segments, d, hc, Math.max(ceil, hc),
+							out, ex, ey, ts / segments, d, hc, Math.max(top, hc),
 							wallMap.tiles, tile, wallMap.anims[tile] || null, light, f0, f1
 						);
 					}
@@ -282,7 +293,7 @@ export class HeightGeometry extends TileMap implements GeometryMap {
 				}
 
 				// Drop down to a lower neighbouring ceiling
-				if (s === 0 && ceilingMap && ceilingMap.hasTile(nx, ny) && ceilingMap.hasTile(x, y)) {
+				if (s === 0 && ceilingMap && ceilingMap.hasTile(nx, ny) && ceilingMap.hasTile(x, y) && !this.slab?.(nx, ny)) {
 					const cn = hm.ceilingAt(nx, ny);
 					const top = ceil;
 					if (cn < top - EPS) {
@@ -335,7 +346,7 @@ export class HeightGeometry extends TileMap implements GeometryMap {
 			// A wall block: from our (sloped) floor up to our ceiling
 			if (wallMap && wallMap.hasTile(nx, ny)) {
 				const tile = wallMap.data[ny][nx] - 1;
-				const top = Math.max(ceil, hcA, hcB);
+				const top = Math.max(Math.min(ceil, this.wallTop?.(nx, ny) ?? Infinity), hcA, hcB);
 				this.band(out, x, y, d, 0, 1, hcA, hcB, top, top, wallMap.tiles, tile, wallMap.anims[tile] || null, light);
 			}
 			return;
@@ -360,7 +371,7 @@ export class HeightGeometry extends TileMap implements GeometryMap {
 		}
 
 		// Drop down to a lower neighbouring ceiling
-		if (ceilingMap && ceilingMap.hasTile(nx, ny) && ceilingMap.hasTile(x, y)) {
+		if (ceilingMap && ceilingMap.hasTile(nx, ny) && ceilingMap.hasTile(x, y) && !this.slab?.(nx, ny)) {
 			const cn = hm.ceilingAt(nx, ny);
 			if (cn < ceil - EPS) {
 				const tile = ceilingMap.data[ny][nx] - 1;

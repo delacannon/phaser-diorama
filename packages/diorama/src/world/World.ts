@@ -12,7 +12,10 @@ import { HeightGeometry } from './HeightGeometry.js';
 import { HeightMap } from './HeightMap.js';
 import { LightMap } from './LightMap.js';
 import { type GeometryMap, Map as FloorMap, type TileAnims } from './Map.js';
-import type { MapData } from './TileMap.js';
+import {
+	MAX_STOREYS, StackedCollisionMap, StackedHeightMap, type Storey, StoreyStack, unionFloor
+} from './Storeys.js';
+import { type MapData, TileMap } from './TileMap.js';
 import { WallMap } from './WallMap.js';
 
 /**
@@ -102,7 +105,33 @@ export interface PointLight {
 export interface LevelData {
 	/** The entities to spawn, in this order. */
 	entities: LevelEntity[];
-	/** The map layers. A layer named `floor` is required. */
+	/**
+	 * The map layers. A layer named `floor` is required, unless the level has
+	 * `storeys`; then this list may be empty, and only its `light` layers are used.
+	 */
+	layer: LevelLayer[];
+	/**
+	 * Optional. Up to `MAX_STOREYS` (8) storeys stacked on top of each other, lowest
+	 * first, for levels with rooms above rooms. Each storey has its own `floor`,
+	 * `ceiling`, `walls`, `collision`, `heights`, `ceilingHeights`, `stairs` and `ramps`
+	 * layers, of the same size. The heights of every storey are absolute: a storey
+	 * that is stacked 128 units above the base floor has floor heights of about 128.
+	 * Entities move between storeys over stairs and ramps that rise to the floor of the
+	 * storey above, and fall through holes into the storey below. See the
+	 * [Storeys](../guide/storeys.md) chapter.
+	 *
+	 * @since 1.1.0
+	 */
+	storeys?: LevelStorey[];
+}
+
+/**
+ * One storey of a level with several storeys, see `LevelData.storeys`.
+ *
+ * @since 1.1.0
+ */
+export interface LevelStorey {
+	/** The map layers of the storey. A layer named `floor` is required. */
 	layer: LevelLayer[];
 }
 
@@ -195,6 +224,24 @@ export class World {
 	 * @since 1.0.0
 	 */
 	heightMap: HeightMap | null = null;
+
+	/**
+	 * The storeys of a level loaded with `LevelData.storeys`, lowest first; empty for
+	 * a level with one storey. `heightMap` and `collisionMap` then answer every query
+	 * from the storey a box is in, see `StoreyStack`.
+	 *
+	 * @since 1.1.0
+	 */
+	storeys: Storey[] = [];
+
+	/**
+	 * Picks the storey per tile in a level with storeys; null otherwise. Its
+	 * `editStorey` selects the storey that the runtime editing methods change.
+	 *
+	 * @default null
+	 * @since 1.1.0
+	 */
+	storeyStack: StoreyStack | null = null;
 
 	/**
 	 * Dynamic point lights. The `light` of every living entity is used as well, without
@@ -433,6 +480,8 @@ export class World {
 		this.lightMap = null;
 		this.heightMap = null;
 		this.heightGeometry = null;
+		this.storeys = [];
+		this.storeyStack = null;
 		this.lights = [];
 	}
 
@@ -459,6 +508,10 @@ export class World {
 	 */
 	loadLevel(data: LevelData): void {
 		this.clearLevel();
+		if (data.storeys?.length) {
+			this.loadStoreys(data);
+			return;
+		}
 		const system = this.system;
 
 		// Optional height layers; these have to be known before the maps are built
@@ -570,6 +623,175 @@ export class World {
 	}
 
 	/**
+	 * Loads a level with `storeys`: builds the maps, the height geometry and a height
+	 * map of every storey, a `StackedHeightMap` and a `StackedCollisionMap` that pick
+	 * the storey per tile, and one set of culled sectors over the area that is open in
+	 * any storey. Then the entities are spawned as in `loadLevel()`.
+	 *
+	 * @since 1.1.0
+	 * @internal
+	 *
+	 * @param data - The level, with at least one storey.
+	 */
+	private loadStoreys(data: LevelData): void {
+		const system = this.system;
+		const list = data.storeys!.slice(0, MAX_STOREYS);
+		const first = list[0].layer.find(l => l.name === 'floor');
+		if (!first) {
+			throw new Error('Diorama: every storey needs a layer named "floor"');
+		}
+		const ts = first.tilesize, width = first.data[0].length, height = first.data.length;
+		this.tilesize = ts;
+
+		// Light layers of the level apply to all storeys
+		for (const ld of data.layer) {
+			if (ld.name === 'light' || ld.name.startsWith('light-')) {
+				const lm = ld.colors
+					? LightMap.fromColors(ld.tilesize, ld.colors)
+					: new LightMap(ld.tilesize, ld.data, system.image(requireTileset(ld)));
+				this.lightMap = this.lightMap ? this.lightMap.multiply(lm) : lm;
+			}
+		}
+
+		const geometry: GeometryMap[] = [];
+		const floors: MapData[] = [];
+		// The floors of all storeys, for the slab test of the storeys below them
+		const tops = list.map(storey => {
+			const floor = storey.layer.find(l => l.name === 'floor');
+			const heights = storey.layer.find(l => l.name === 'heights');
+			const scale = Number(heights?.scale ?? 1);
+			const collision = storey.layer.find(l => l.name === 'collision');
+			return {
+				floor: floor ?? { data: [] as MapData },
+				solid: (x: number, y: number) => !!collision?.data[y]?.[x],
+				heights: (x: number, y: number) => (heights?.data[y]?.[x] ?? 0) * scale
+			};
+		});
+		list.forEach((storey, index) => {
+			const upper = tops.slice(index + 1);
+			const layers: Record<string, LevelLayer | undefined> = {};
+			for (const ld of storey.layer) { layers[ld.name] = ld; }
+			const floor = layers.floor;
+			if (!floor) {
+				throw new Error(`Diorama: storey ${index} needs a layer named "floor"`);
+			}
+			const heights = layers.heights, ceilingHeights = layers.ceilingHeights;
+			const stairs = layers.stairs, ramps = layers.ramps;
+			const scale = Number(heights?.scale ?? stairs?.scale ?? ramps?.scale ?? 1);
+			const heightMap = new HeightMap(ts, width, height, {
+				floor: heights?.data,
+				ceiling: ceilingHeights?.data,
+				stairs: stairs?.data,
+				ramps: ramps?.data,
+				scale,
+				ceilingScale: Number(ceilingHeights?.scale ?? scale),
+				steps: stairs?.steps === undefined ? undefined : Number(stairs.steps)
+			});
+			const collisionMap = new CollisionMap(ts, layers.collision?.data ?? floor.data.map(r => r.map(() => 0)));
+			collisionMap.heightMap = heightMap;
+
+			const build = (ld: LevelLayer | undefined): FloorMap | WallMap | null => {
+				if (!ld) { return null; }
+				const tilesetName = requireTileset(ld);
+				const anims = this.backgroundAnims[tilesetName] || {};
+				const tiles = system.image(tilesetName);
+				const map = ld.name === 'walls'
+					? new WallMap(ld.tilesize, ld.data, tiles, anims)
+					: new FloorMap(ld.tilesize, ld.data, tiles, ld.name as 'floor' | 'ceiling', anims, heightMap);
+				map.name = ld.name;
+				if (this.lightMap) { map.applyLightMap(this.lightMap); }
+				this.backgroundMaps.push(map);
+				return map;
+			};
+			const floorMap = build(floor) as FloorMap;
+			const ceilingMap = build(layers.ceiling) as FloorMap | null;
+			const wallMap = build(layers.walls) as WallMap | null;
+			// A ceiling that is the underside of a floor of a higher storey gets no drop
+			// faces: they would stand in the rooms of that storey
+			const slab = (x: number, y: number): boolean => {
+				const top = heightMap.ceilingAt(x, y) + 0.5;
+				return upper.some(u => u.floor.data[y]?.[x] && u.heights(x, y) <= top);
+			};
+			// A wall block ends where a storey above has a floor or a wall at that tile
+			const wallTop = (x: number, y: number): number => {
+				for (const u of upper) {
+					if (u.floor.data[y]?.[x] || u.solid(x, y)) { return u.heights(x, y); }
+				}
+				return Infinity;
+			};
+			const heightGeometry = new HeightGeometry(
+				heightMap, floorMap, ceilingMap, wallMap, this.lightMap, collisionMap, slab, wallTop
+			);
+
+			const maps: GeometryMap[] = [floorMap];
+			if (ceilingMap) { maps.push(ceilingMap); }
+			maps.push(heightGeometry);
+			geometry.push(...maps);
+			floors.push(floor.data);
+			this.storeys.push({ index, floorMap, ceilingMap, wallMap, collisionMap, heightMap, heightGeometry, maps });
+		});
+
+		const stack = new StoreyStack(this.storeys);
+		this.storeyStack = stack;
+		this.heightMap = new StackedHeightMap(stack, ts, width, height);
+		const collision = new StackedCollisionMap(stack, ts, width, height);
+		collision.heightMap = this.heightMap;
+		this.collisionMap = collision;
+		this.heightGeometry = this.storeys[0].heightGeometry;
+
+		// One set of sectors over the area that is open in any storey
+		const fill = new TileMap(ts, unionFloor(floors, width, height));
+		this.culledSectors = new CulledSectors(fill, geometry, this.sectorSize);
+		this.storeyFill = fill;
+
+		this.activeAnims.length = 0;
+		for (const map of this.backgroundMaps) {
+			const anims = (map as FloorMap | WallMap).anims;
+			for (const key in anims) {
+				if (!this.activeAnims.includes(anims[key])) { this.activeAnims.push(anims[key]); }
+			}
+		}
+
+		for (const ent of data.entities) {
+			this.spawnEntity(ent.type, ent.x, ent.y, ent.settings);
+		}
+		for (const ent of this.entities.slice()) {
+			ent.ready();
+		}
+	}
+
+	/**
+	 * The fill map of the culled sectors in a level with storeys: 1 where any storey
+	 * has a floor tile.
+	 *
+	 * @internal
+	 */
+	private storeyFill: TileMap | null = null;
+
+	/**
+	 * Returns the storey that a box with its bottom at height `z` is in at a map
+	 * position, in a level with storeys; see `StoreyStack.pick()`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param x - Horizontal map position, in pixels.
+	 * @param y - Vertical map position, in pixels.
+	 * @param z - Height above the base floor, in world units.
+	 * @param stepHeight - Optional. How far above `z` a floor still counts as reached.
+	 * Default 8.
+	 *
+	 * @returns The index of the storey; 0 in a level without storeys or where no storey
+	 * exists.
+	 */
+	storeyAt(x: number, y: number, z: number, stepHeight = 8): number {
+		const stack = this.storeyStack;
+		if (!stack) { return 0; }
+		stack.refZ = z;
+		stack.refStep = stepHeight;
+		return stack.pick(Math.floor(x / this.tilesize), Math.floor(y / this.tilesize))?.index ?? 0;
+	}
+
+	/**
 	 * Returns one of the geometry maps of the loaded level by the name of its layer.
 	 *
 	 * @since 1.0.0
@@ -581,7 +803,11 @@ export class World {
 	 */
 	getMapByName(name: string): GeometryMap | null {
 		if (name === 'collision') { return null; }
-		return this.backgroundMaps.find(m => m.name === name) || null;
+		// In a level with storeys: the map of the storey that is edited
+		const maps = this.storeyStack ? this.storeyStack.edited().maps : this.backgroundMaps;
+		const found = maps.find(m => m.name === name);
+		if (found || !this.storeyStack) { return found || null; }
+		return name === 'walls' ? this.storeyStack.edited().wallMap : null;
 	}
 
 	/**
@@ -685,10 +911,13 @@ export class World {
 	 *
 	 * @param x - Horizontal map position, in pixels.
 	 * @param y - Vertical map position, in pixels.
+	 * @param z - Optional. In a level with storeys: the height the storey is picked for
+	 * (see `storeyAt()`). Default Infinity, the highest storey that exists there.
 	 *
 	 * @returns The height of the floor above the base floor, in world units.
 	 */
-	getFloorHeight(x: number, y: number): number {
+	getFloorHeight(x: number, y: number, z = Infinity): number {
+		this.setStoreyReference(z);
 		return this.heightMap ? this.heightMap.getFloorHeight(x, y) : 0;
 	}
 
@@ -699,12 +928,26 @@ export class World {
 	 *
 	 * @param x - Horizontal map position, in pixels.
 	 * @param y - Vertical map position, in pixels.
+	 * @param z - Optional. In a level with storeys: the height the storey is picked for
+	 * (see `storeyAt()`). Default Infinity, the highest storey that exists there.
 	 *
 	 * @returns The height of the ceiling above the base floor, in world units; `tilesize`
 	 * for flat levels.
 	 */
-	getCeilingHeight(x: number, y: number): number {
+	getCeilingHeight(x: number, y: number, z = Infinity): number {
+		this.setStoreyReference(z);
 		return this.heightMap ? this.heightMap.getCeilingHeight(x, y) : this.tilesize;
+	}
+
+	/**
+	 * Sets the height that the storey of the next height queries is picked for, in a
+	 * level with storeys.
+	 *
+	 * @internal
+	 */
+	private setStoreyReference(z: number): void {
+		const stack = this.storeyStack;
+		if (stack) { stack.refZ = z; stack.refStep = 0; }
 	}
 
 	// ------------------------------------------------------------------
@@ -737,8 +980,10 @@ export class World {
 				map.refreshTile(tx, ty);
 			}
 		}
-		const hg = this.heightGeometry;
-		if (hg) {
+		const geometries = this.storeys.length
+			? this.storeys.map(s => s.heightGeometry)
+			: this.heightGeometry ? [this.heightGeometry] : [];
+		for (const hg of geometries) {
 			hg.refreshCell(tx, ty);
 			hg.refreshCell(tx - 1, ty); hg.refreshCell(tx + 1, ty);
 			hg.refreshCell(tx, ty - 1); hg.refreshCell(tx, ty + 1);
@@ -768,6 +1013,8 @@ export class World {
 		map.data[ty][tx] = tile;
 		if (layer === 'floor' && had !== (tile !== 0)) {
 			// The walkable area changed, and with it what can be seen from where
+			const fill = this.storeyFill;
+			if (fill) { fill.data[ty][tx] = this.storeys.some(s => s.floorMap.hasTile(tx, ty)) ? 1 : 0; }
 			this.culledSectors?.invalidatePortals();
 		}
 		this.touch(tx, ty);
@@ -786,6 +1033,11 @@ export class World {
 	 * @param solid - True to block entities, false to let them pass.
 	 */
 	setSolid(tx: number, ty: number, solid: boolean): void {
+		if (this.storeyStack) {
+			const row = this.storeyStack.edited().collisionMap.data[ty];
+			if (row && tx >= 0 && tx < row.length) { row[tx] = solid ? 1 : 0; }
+			return;
+		}
 		if (this.collisionMap === CollisionMap.staticNoCollision) {
 			// A level without a `collision` layer gets an empty one on demand
 			const floor = this.getMapByName('floor');
@@ -811,7 +1063,7 @@ export class World {
 	 */
 	setFloorHeight(tx: number, ty: number, height: number): void {
 		const hm = this.requireHeightMap();
-		if (hm.floorAt(tx, ty) !== height) {
+		if ((this.storeyStack?.edited().heightMap ?? hm).floorAt(tx, ty) !== height) {
 			hm.setFloor(tx, ty, height);
 			this.touch(tx, ty);
 		}
@@ -851,7 +1103,7 @@ export class World {
 	 */
 	setCeilingHeight(tx: number, ty: number, height: number): void {
 		const hm = this.requireHeightMap();
-		if (hm.ceilingAt(tx, ty) !== height) {
+		if ((this.storeyStack?.edited().heightMap ?? hm).ceilingAt(tx, ty) !== height) {
 			hm.setCeiling(tx, ty, height);
 			this.touch(tx, ty);
 		}

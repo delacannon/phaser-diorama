@@ -40,7 +40,8 @@ export default defineConfig({
 				kana: fileURLToPath(new URL('./kana.html', import.meta.url)),
 				flutter: fileURLToPath(new URL('./flutter.html', import.meta.url)),
 				leap: fileURLToPath(new URL('./leap.html', import.meta.url)),
-				tactics: fileURLToPath(new URL('./tactics.html', import.meta.url))
+				tactics: fileURLToPath(new URL('./tactics.html', import.meta.url)),
+				editor: fileURLToPath(new URL('./editor.html', import.meta.url))
 			}
 		}
 	}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Storeys: `LevelData.storeys` stacks up to 8 (`MAX_STOREYS`) complete layer sets for rooms above rooms. Entities move between storeys over stairs and ramps and fall through holes (`StoreyStack`, `StackedHeightMap`, `StackedCollisionMap`); `world.storeys`, `world.storeyStack`, `world.storeyAt()`; optional height argument for `getFloorHeight()` / `getCeilingHeight()`.
+- `HeightGeometry` takes optional `slab` and `wallTop` callbacks (used by storeys).
+- Demo: visual level editor (`editor.html`) with default and imported tiles, heights, stairs, ramps, diagonal walls and storeys.
+
 ## 1.0.0
 
 First release as `phaser-diorama`.

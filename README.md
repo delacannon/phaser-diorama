@@ -147,6 +147,7 @@ Continue with the **[guide](https://delacannon.github.io/phaser-diorama/docs.htm
 
 - **Levels** from Weltmeister JSON, from Tiled / Phaser tilemaps (`levelFromTilemap()`), or built in code. Floor, ceiling and wall layers may use different tilesets; animated tiles.
 - **Heights, stairs and ramps:** per tile floor and ceiling heights, stepped stairs and smooth ramps, with physics that walks up and down them.
+- **Storeys:** up to 8 storeys stacked in one level, rooms above rooms; entities climb stairs between them and fall through holes. Built visually with the [level editor](https://delacannon.github.io/phaser-diorama/editor.html).
 - **Diagonal walls:** 45° wall tiles for octagonal rooms and angled corridors; entities slide along them, bouncy ones reflect.
 - **Entities** with arcade style physics and tile collision, a body height for 3D overlap tests, pooling, billboards or free standing quads, grid sheets, atlas frames, Phaser animations and `flipX`.
 - **Lighting:** baked light map layers in any colour, up to 6 dynamic point lights, ambient tint, flashes, fog, a 360° sky panorama.

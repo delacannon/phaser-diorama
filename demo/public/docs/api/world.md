@@ -407,7 +407,7 @@ the faces use the tilesets of the wall, floor and ceiling maps they are made of.
 ### HeightGeometry.constructor
 
 ```ts
-new HeightGeometry(heightMap: HeightMap, floorMap: FloorMap, ceilingMap: FloorMap | null, wallMap: WallMap | null, lightMap: LightMap | null, collisionMap?: CollisionMap | null)
+new HeightGeometry(heightMap: HeightMap, floorMap: FloorMap, ceilingMap: FloorMap | null, wallMap: WallMap | null, lightMap: LightMap | null, collisionMap?: CollisionMap | null, slab?: ((x: number, y: number) => boolean) | null, wallTop?: ((x: number, y: number) => number) | null)
 ```
 
 #### Parameters
@@ -418,6 +418,8 @@ new HeightGeometry(heightMap: HeightMap, floorMap: FloorMap, ceilingMap: FloorMa
 - `wallMap` - The wall map, which textures the walls, or null to create no walls.
 - `lightMap` - The light map the faces are tinted with, or null for no tint.
 - `collisionMap` - Optional. The collision map; its diagonal tiles (see DIAGONAL) get a wall face from corner to corner.
+- `slab` - Optional. In a level with storeys: true for a tile whose ceiling is the underside of a floor of a storey above. No drop is built down to such a ceiling, since the space above it belongs to the storey above. Default null.
+- `wallTop` - Optional. In a level with storeys: the height at which a wall block ends because a storey above begins there (Infinity if none). Wall faces stop at that height instead of reaching up to the ceiling of the open cell in front of them. Default null.
 
 ### HeightGeometry.refreshCell
 
@@ -1054,6 +1056,287 @@ clipped to the map.
 - `h` - Height of the rectangle, in tiles.
 
 **Returns:** A new array with the existing Tiles of the rectangle.
+
+## StackedCollisionMap
+
+*class* - `src/world/Storeys.ts`
+
+```ts
+class StackedCollisionMap extends CollisionMap
+```
+
+The collision map of a level with several storeys. Before each trace it fills its
+own `data`, around the area the box moves through, with the collision tiles of the
+storey that the box is in at each tile (see `StoreyStack.pick()`); a tile where no
+storey exists is solid. Heights come from the `StackedHeightMap`. Set as
+`World.collisionMap`; entity physics and `canSee()` use it unchanged.
+
+### StackedCollisionMap.stack
+
+```ts
+readonly stack: StoreyStack
+```
+
+The storeys.
+
+### StackedCollisionMap.constructor
+
+```ts
+new StackedCollisionMap(stack: StoreyStack, tilesize: number, width: number, height: number)
+```
+
+#### Parameters
+
+- `stack` - The storeys.
+- `tilesize` - Size of a tile, in pixels.
+- `width` - Width of the level, in tiles.
+- `height` - Height of the level, in tiles.
+
+### StackedCollisionMap.trace
+
+```ts
+trace(x: number, y: number, vx: number, vy: number, objectWidth: number, objectHeight: number, z?: number, stepHeight?: number, bodyHeight?: number): TraceResult
+```
+
+Composes the collision tiles of the storeys a box at `z` is in around the move, then traces as `CollisionMap.trace()` does. See the overridden method for the parameters.
+
+## StackedHeightMap
+
+*class* - `src/world/Storeys.ts`
+
+```ts
+class StackedHeightMap extends HeightMap
+```
+
+The height map of a level with several storeys. Every query is answered by the
+height map of the storey that `StoreyStack.pick()` selects for the tile, for a box at
+the stack's `refZ`. Set as `World.heightMap` and as the height map of the
+`StackedCollisionMap`; entity physics use it unchanged.
+
+### StackedHeightMap.stack
+
+```ts
+readonly stack: StoreyStack
+```
+
+The storeys and the reference height of the queries.
+
+### StackedHeightMap.constructor
+
+```ts
+new StackedHeightMap(stack: StoreyStack, tilesize: number, width: number, height: number)
+```
+
+#### Parameters
+
+- `stack` - The storeys and the reference height of the queries.
+- `tilesize` - Size of a tile, in pixels.
+- `width` - Width of the level, in tiles.
+- `height` - Height of the level, in tiles.
+
+### StackedHeightMap.floorAt
+
+```ts
+floorAt(tx: number, ty: number): number
+```
+
+Returns the base floor height of a tile in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.ceilingAt
+
+```ts
+ceilingAt(tx: number, ty: number): number
+```
+
+Returns the ceiling height of a tile in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.isStairs
+
+```ts
+isStairs(tx: number, ty: number): boolean
+```
+
+True if the tile is stairs or a ramp in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.isRamp
+
+```ts
+isRamp(tx: number, ty: number): boolean
+```
+
+True if the tile is a ramp in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.slopeAt
+
+```ts
+slopeAt(px: number, py: number): number
+```
+
+Returns the slope at a pixel position in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.getFloorHeight
+
+```ts
+getFloorHeight(px: number, py: number): number
+```
+
+Returns the floor height at a pixel position in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.getSteppedHeight
+
+```ts
+getSteppedHeight(px: number, py: number): number
+```
+
+Returns the drawn (stepped) floor height at a pixel position in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.heightNear
+
+```ts
+heightNear(tx: number, ty: number, px: number, py: number): number
+```
+
+Returns the floor height of a tile near a pixel position in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.getCeilingHeight
+
+```ts
+getCeilingHeight(px: number, py: number): number
+```
+
+Returns the ceiling height at a pixel position in the storey picked there. See the overridden method for the parameters.
+
+### StackedHeightMap.setFloor
+
+```ts
+setFloor(tx: number, ty: number, height: number): void
+```
+
+Changes the floor height of a tile of the edited storey (`StoreyStack.editStorey`). See the overridden method for the parameters.
+
+### StackedHeightMap.setCeiling
+
+```ts
+setCeiling(tx: number, ty: number, height: number): void
+```
+
+Changes the ceiling height of a tile of the edited storey (`StoreyStack.editStorey`). See the overridden method for the parameters.
+
+### StackedHeightMap.setStairs
+
+```ts
+setStairs(tx: number, ty: number, dir: number, ramp: boolean): void
+```
+
+Changes the stairs of a tile of the edited storey (`StoreyStack.editStorey`). See the overridden method for the parameters.
+
+## StoreyStack
+
+*class* - `src/world/Storeys.ts`
+
+```ts
+class StoreyStack
+```
+
+Chooses, for every tile, which storey of a stacked level a box at a given height
+is in. Shared by the `StackedHeightMap` and the `StackedCollisionMap`, which hand
+every query on to the height map and collision map of that storey.
+
+A storey "exists" at a tile when it has a floor tile or a solid collision tile
+there. Of the storeys that exist at a tile, the box is in the highest one whose
+floor is at most `refZ + refStep` and whose lower neighbour's ceiling (the next
+lower storey that exists at that tile) is not above the box. Walking up a staircase
+that leads to the floor of the storey above therefore moves the box into that
+storey, a box under a slab stays in the room below it, and a box that falls
+through a hole lands in the storey below.
+
+### StoreyStack.storeys
+
+```ts
+readonly storeys: Storey[]
+```
+
+The storeys, lowest first.
+
+### StoreyStack.refZ
+
+```ts
+refZ: number
+```
+
+The height of the box the next queries are for, in world units: the `z` of the
+current trace, set by `StackedCollisionMap.trace()`.
+
+### StoreyStack.refStep
+
+```ts
+refStep: number
+```
+
+How far above `refZ` a floor may be and still be stepped on, in world units.
+
+### StoreyStack.editStorey
+
+```ts
+editStorey: number
+```
+
+The storey that the height changing calls (`setFloor()`, `setCeiling()`,
+`setStairs()`) and `World.setTile()` / `setSolid()` act on.
+
+### StoreyStack.constructor
+
+```ts
+new StoreyStack(storeys: Storey[])
+```
+
+#### Parameters
+
+- `storeys` - The storeys, lowest first.
+
+### StoreyStack.exists
+
+```ts
+exists(s: Storey, tx: number, ty: number): boolean
+```
+
+True if a storey has a floor tile or a solid collision tile at a tile position.
+
+#### Parameters
+
+- `s` - The storey.
+- `tx` - Tile column.
+- `ty` - Tile row.
+
+**Returns:** True if the storey exists there.
+
+### StoreyStack.pick
+
+```ts
+pick(tx: number, ty: number): Storey | null
+```
+
+Returns the storey a box at `refZ` is in at a tile position, see the class
+description. If no storey matches, the lowest storey that exists there is
+returned (its floor is then too high to step on, so it blocks); if no storey
+exists at all, null.
+
+#### Parameters
+
+- `tx` - Tile column.
+- `ty` - Tile row.
+
+**Returns:** The storey, or null.
+
+### StoreyStack.edited
+
+```ts
+edited(): Storey
+```
+
+The storey the edit calls act on (`editStorey`, clamped to the stack).
+
+**Returns:** The storey.
 
 ## Tile
 
@@ -1789,6 +2072,27 @@ Floor/ceiling heights and stairs of the level; null for a flat level.
 
 **Default:** `null`
 
+### World.storeys
+
+```ts
+storeys: Storey[]
+```
+
+The storeys of a level loaded with `LevelData.storeys`, lowest first; empty for
+a level with one storey. `heightMap` and `collisionMap` then answer every query
+from the storey a box is in, see `StoreyStack`.
+
+### World.storeyStack
+
+```ts
+storeyStack: StoreyStack | null
+```
+
+Picks the storey per tile in a level with storeys; null otherwise. Its
+`editStorey` selects the storey that the runtime editing methods change.
+
+**Default:** `null`
+
 ### World.lights
 
 ```ts
@@ -1985,6 +2289,24 @@ registered with `registerEntities()`, and `backgroundAnims`, `sectorSize` and
 
 **Throws:** Error if the level has no layer named `floor` or names an entity type that is not registered.
 
+### World.storeyAt
+
+```ts
+storeyAt(x: number, y: number, z: number, stepHeight?: number): number
+```
+
+Returns the storey that a box with its bottom at height `z` is in at a map
+position, in a level with storeys; see `StoreyStack.pick()`.
+
+#### Parameters
+
+- `x` - Horizontal map position, in pixels.
+- `y` - Vertical map position, in pixels.
+- `z` - Height above the base floor, in world units.
+- `stepHeight` - Optional. How far above `z` a floor still counts as reached. Default 8.
+
+**Returns:** The index of the storey; 0 in a level without storeys or where no storey exists.
+
 ### World.getMapByName
 
 ```ts
@@ -2070,7 +2392,7 @@ Does nothing for an entity that is already marked. Usually called through
 ### World.getFloorHeight
 
 ```ts
-getFloorHeight(x: number, y: number): number
+getFloorHeight(x: number, y: number, z?: number): number
 ```
 
 Floor height at a map position; 0 for flat levels. Stairs count as a smooth ramp.
@@ -2079,13 +2401,14 @@ Floor height at a map position; 0 for flat levels. Stairs count as a smooth ramp
 
 - `x` - Horizontal map position, in pixels.
 - `y` - Vertical map position, in pixels.
+- `z` - Optional. In a level with storeys: the height the storey is picked for (see `storeyAt()`). Default Infinity, the highest storey that exists there.
 
 **Returns:** The height of the floor above the base floor, in world units.
 
 ### World.getCeilingHeight
 
 ```ts
-getCeilingHeight(x: number, y: number): number
+getCeilingHeight(x: number, y: number, z?: number): number
 ```
 
 Ceiling height at a map position.
@@ -2094,6 +2417,7 @@ Ceiling height at a map position.
 
 - `x` - Horizontal map position, in pixels.
 - `y` - Vertical map position, in pixels.
+- `z` - Optional. In a level with storeys: the height the storey is picked for (see `storeyAt()`). Default Infinity, the highest storey that exists there.
 
 **Returns:** The height of the ceiling above the base floor, in world units; `tilesize` for flat levels.
 
@@ -2484,7 +2808,23 @@ The entities to spawn, in this order.
 layer: LevelLayer[]
 ```
 
-The map layers. A layer named `floor` is required.
+The map layers. A layer named `floor` is required, unless the level has
+`storeys`; then this list may be empty, and only its `light` layers are used.
+
+### LevelData.storeys
+
+```ts
+storeys?: LevelStorey[]
+```
+
+Optional. Up to `MAX_STOREYS` (8) storeys stacked on top of each other, lowest
+first, for levels with rooms above rooms. Each storey has its own `floor`,
+`ceiling`, `walls`, `collision`, `heights`, `ceilingHeights`, `stairs` and `ramps`
+layers, of the same size. The heights of every storey are absolute: a storey
+that is stacked 128 units above the base floor has floor heights of about 128.
+Entities move between storeys over stairs and ramps that rise to the floor of the
+storey above, and fall through holes into the storey below. See the
+[Storeys](../guide/storeys.md) chapter.
 
 ## LevelEntity
 
@@ -2598,6 +2938,24 @@ tileset.
 ```
 
 Any further properties of the layer, e.g. `scale` and `steps`.
+
+## LevelStorey
+
+*interface* - `src/world/World.ts`
+
+```ts
+interface LevelStorey
+```
+
+One storey of a level with several storeys, see `LevelData.storeys`.
+
+### LevelStorey.layer
+
+```ts
+layer: LevelLayer[]
+```
+
+The map layers of the storey. A layer named `floor` is required.
 
 ## MeshGroup
 
@@ -2902,6 +3260,84 @@ __sectorIndex: number
 
 Index of the entity in the `entities` array of its sector; -1 if it is in none.
 
+## Storey
+
+*interface* - `src/world/Storeys.ts`
+
+```ts
+interface Storey
+```
+
+One storey of a level with several storeys: the complete set of maps of one floor
+level of a building, built from one entry of `LevelData.storeys`. Every storey has its
+own height map; the heights in it are absolute (world units above the base floor of
+the whole level), so a storey stacked above another one has floor heights at about
+the ceiling of the one below.
+
+### Storey.index
+
+```ts
+readonly index: number
+```
+
+Index of the storey in `World.storeys`, 0 for the lowest one.
+
+### Storey.floorMap
+
+```ts
+readonly floorMap: FloorMap
+```
+
+The floor map of the storey. Its tiles mark where the storey has a floor.
+
+### Storey.ceilingMap
+
+```ts
+readonly ceilingMap: FloorMap | null
+```
+
+The ceiling map, or null if the storey has no `ceiling` layer.
+
+### Storey.wallMap
+
+```ts
+readonly wallMap: WallMap | null
+```
+
+The wall map, or null if the storey has no `walls` layer.
+
+### Storey.collisionMap
+
+```ts
+readonly collisionMap: CollisionMap
+```
+
+The collision map; solid tiles count as part of the storey (they block).
+
+### Storey.heightMap
+
+```ts
+readonly heightMap: HeightMap
+```
+
+The floor and ceiling heights and the stairs of the storey.
+
+### Storey.heightGeometry
+
+```ts
+readonly heightGeometry: HeightGeometry
+```
+
+The upright faces of the storey: walls, risers, steps, drops.
+
+### Storey.maps
+
+```ts
+readonly maps: GeometryMap[]
+```
+
+All geometry maps of the storey that are drawn.
+
 ## TraceResult
 
 *interface* - `src/world/CollisionMap.ts`
@@ -3006,6 +3442,16 @@ tileset of the Weltmeister level editor, so such collision layers work unchanged
 A diagonal tile is a floor tile (it needs a tile in the `floor` layer) of which one
 triangular half is solid. Its tile in the `walls` layer is the texture of the wall
 that runs across it from corner to corner.
+
+## MAX_STOREYS
+
+*constant* - `src/world/Storeys.ts`
+
+```ts
+const MAX_STOREYS = 8
+```
+
+The maximum number of storeys a level can stack (see `LevelData.storeys`).
 
 ## STAIRS
 

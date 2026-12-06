@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Level editor - Diorama for Phaser 4</title>
+	<style>
+		:root {
+			--bg: #0d1117; --panel: #141a23; --panel2: #1b2330; --line: #2a3546; --text: #d6e2f5; --dim: #7f8ea6;
+			--accent: #e060ff; --accent2: #5ae1ff; --warn: #ffb347;
+			font: 12px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+		}
+		* { box-sizing: border-box; }
+		html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+		#app { display: grid; grid-template-columns: minmax(460px, 46vw) 1fr; height: 100%; }
+		#editor { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--panel); }
+		#preview { position: relative; min-width: 0; min-height: 0; background: #000; }
+		#preview canvas { display: block; image-rendering: pixelated; }
+		.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+		.bar.title { justify-content: space-between; background: var(--panel2); }
+		.bar h1 { margin: 0 8px 0 0; font-size: 13px; letter-spacing: 0.06em; color: var(--accent); }
+		.bar h1 span { color: var(--dim); font-weight: 400; }
+		.group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+		.sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+		.label { color: var(--dim); margin-right: 2px; }
+		button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; }
+		button { padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+		button:hover { border-color: #46597a; background: #222c3b; }
+		button.on { border-color: var(--accent); background: #2b1f36; color: #fff; box-shadow: inset 0 0 0 1px var(--accent); }
+		button kbd { color: var(--dim); font: 10px ui-monospace, monospace; margin-left: 4px; }
+		button.storey { width: 30px; padding: 4px 0; position: relative; }
+		button.storey.used::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: var(--accent2); }
+		input[type=number] { width: 54px; padding: 3px 4px; }
+		input[type=color] { width: 30px; height: 24px; padding: 1px; }
+		input[type=range] { width: 90px; }
+		select { padding: 3px 4px; }
+		label.check { display: inline-flex; align-items: center; gap: 4px; color: var(--dim); cursor: pointer; }
+		#tools button { min-width: 0; }
+		#options { min-height: 37px; background: #10151d; }
+		#gridwrap { flex: 1; min-height: 120px; overflow: auto; position: relative; background:
+			repeating-conic-gradient(#0a0e14 0% 25%, #0d1219 0% 50%) 0 0 / 16px 16px; }
+		#grid { display: block; margin: 12px; cursor: crosshair; image-rendering: pixelated; }
+		#bottom { border-top: 1px solid var(--line); }
+		#palette-wrap { display: flex; gap: 8px; padding: 6px 8px; align-items: flex-start; }
+		#slots { display: flex; flex-direction: column; gap: 4px; }
+		.slot { display: flex; align-items: center; gap: 6px; padding: 3px 6px 3px 3px; text-align: left; }
+		.slot canvas { width: 28px; height: 28px; image-rendering: pixelated; border-radius: 2px; }
+		#palette { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, 34px); gap: 3px; max-height: 112px; overflow: auto; padding: 2px; }
+		#palette canvas { width: 34px; height: 34px; cursor: pointer; border-radius: 3px; outline: 1px solid #0006; image-rendering: pixelated; }
+		#palette canvas.sel-floor { outline: 2px solid var(--accent2); }
+		#palette canvas.sel-wall { outline: 2px solid var(--warn); }
+		#palette canvas.sel-ceiling { outline: 2px solid #b4ff6a; }
+		#palette canvas.custom { outline: 1px dashed #e060ff88; }
+		#status { padding: 4px 8px; color: var(--dim); font: 11px ui-monospace, Menlo, monospace; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		details { border-top: 1px solid var(--line); }
+		details summary { padding: 5px 8px; cursor: pointer; color: var(--dim); }
+		details .bar { border: 0; padding-top: 0; }
+		#hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+		#hud > * { pointer-events: auto; }
+		#hud .tip { color: #cfe0ffcc; background: #0009; padding: 4px 8px; border-radius: 4px; font-size: 11px; }
+		#walk { background: #2b1f36; border-color: var(--accent); color: #fff; font-weight: 600; }
+		#help { position: absolute; inset: 40px 40px auto auto; max-width: 420px; background: #0d1117f2; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; display: none; font-size: 12px; z-index: 5; }
+		#help.show { display: block; }
+		#help h2 { margin: 0 0 6px; font-size: 13px; color: var(--accent); }
+		#help kbd { font: 11px ui-monospace, monospace; background: #1b2330; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+		#help p, #help ul { margin: 6px 0; } #help ul { padding-left: 18px; }
+		.hidden { display: none !important; }
+	</style>
+</head>
+<body>
+	<div id="app">
+		<div id="editor"></div>
+		<div id="preview">
+			<div id="hud">
+				<button id="walk" title="Walk the level (G)">▶ Walk</button>
+				<button id="helpbtn" title="Help">?</button>
+				<span class="tip" id="tip">Drag: turn · Right drag: pan · Wheel: zoom · WASD/QE: move · Ctrl+click: paint</span>
+			</div>
+			<div id="help"></div>
+		</div>
+	</div>
+	<script type="module" src="/src/editor.ts"></script>
+</body>
+</html>
